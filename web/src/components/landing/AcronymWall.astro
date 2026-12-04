@@ -24,8 +24,8 @@ const place: Record<string, { x: string; y: string; x12: string; y12: string; to
   uc3m: { x: '1/6', y: '1/4', x12: '1/5', y12: '1/3', tone: 'paper', d: 0 },
   upm: { x: '6/10', y: '1/4', x12: '5/9', y12: '1/3', tone: 'ink', d: 1 },
   upv: { x: '10/14', y: '1/4', x12: '9/13', y12: '1/3', tone: 'paper', d: 2 },
-  ucjc: { x: '1/5', y: '4/9', x12: '9/13', y12: '3/5', tone: 'ink', d: 3 },
-  comillas: { x: '13/17', y: '4/7', x12: '9/13', y12: '5/7', tone: 'paper', d: 5 },
+  ucjc: { x: '1/5', y: '4/10', x12: '9/13', y12: '3/6', tone: 'ink', d: 3 },
+  comillas: { x: '13/17', y: '4/7', x12: '9/13', y12: '6/8', tone: 'paper', d: 5 },
 };
 const fallback = (i: number) => ({ x: 'auto', y: 'auto', x12: 'auto', y12: 'auto', tone: (i % 2 ? 'ink' : 'paper') as 'paper' | 'ink', d: i });
 
@@ -65,12 +65,12 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     );
   })}
 
-  <li class="blk blk--middle wall__info" style="--x:14/17;--y:1/4;--x12:1/9;--y12:8/9;--d:3" data-press>
+  <li class="blk blk--middle snap wall__info" style="--x:14/17;--y:1/4;--x12:1/13;--y12:10/11;--d:3" data-press>
     <p class="wall__count"><b>{nUnis}</b> universidades<br /><b>{cities}</b> {cities === 1 ? 'ciudad' : 'ciudades'}</p>
     <p class="small muted wall__hint">{home.wallHint}.</p>
   </li>
 
-  <li class="blk blk--red wall__hero" style="--x:5/13;--y:4/9;--x12:1/9;--y12:3/8;--d:4" data-press>
+  <li class="blk blk--red snap wall__hero" style="--x:5/13;--y:4/10;--x12:1/9;--y12:3/10;--d:4" data-press>
     <h1 class="wall__h1" data-wipe>{home.h1}</h1>
     <p class="wall__lead">{home.lead}</p>
     {next && (
@@ -84,7 +84,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     </div>
   </li>
 
-  <li class="wall__yours" style="--x:13/17;--y:7/9;--x12:9/13;--y12:7/9;--d:6" data-press>
+  <li class="wall__yours" style="--x:13/17;--y:7/10;--x12:9/13;--y12:8/10;--d:6" data-press>
     <a class="wall__link" href="/unirme?club=1">
       <span class="wall__face">
         <span class="wall__plus">{home.yours}</span>
@@ -97,7 +97,8 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
 
 <style>
   /* --- Retícula del muro --------------------------------------------- */
-  .wall { list-style: none; margin: 0; padding: 0; }
+  /* Solo margen vertical: el horizontal lo pone .col (margin-inline: auto) para centrar la columna en la retícula. */
+  .wall { list-style: none; margin-block: 0; padding: 0; }
   @media (max-width: 815px) {
     /* En móvil: dos siglas por fila, tocándose; el bloque rojo a lo ancho. */
     .wall { grid-template-columns: 1fr 1fr; row-gap: 0; }
@@ -171,7 +172,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
   /* --- Bloque rojo: el titular --------------------------------------- */
   .wall__hero { container-type: inline-size; justify-content: center; gap: var(--s-4); }
   .wall__h1 {
-    font: 600 clamp(40px, calc((100cqi - 2 * var(--pad)) / 6), 132px) / .9 var(--font-mono);
+    font: 600 clamp(40px, calc(100cqi / 6), 132px) / .9 var(--font-mono);
     letter-spacing: -.03em;
     text-wrap: balance;
   }
