@@ -6,6 +6,8 @@
 .ms-break { overflow-wrap: anywhere; }
 .ms-data__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: auto; padding-top: var(--s-3); }
 .ms-data .tag--pending { align-self: flex-start; }
+.ms-profile { display: flex; flex-direction: column; gap: var(--s-2); margin-top: auto; }
+.ms-profile__lead { font: 700 15px / 1.35 var(--font-mono); }
 
 .ms-sub { margin-top: var(--s-3); }
 .ms-err { display: flex; gap: var(--s-2); align-items: baseline; }

@@ -149,9 +149,6 @@ export default function MySea({ events, clubs, universities, upcomingIds }: Prop
         </dl>
         {me.status === 'pending_email' && <span className="tag tag--pending">{M.pending}</span>}
         <div className="ms-data__actions">
-          <a className="link-arrow" href="/perfil">
-            {M.profile} <Arrow />
-          </a>
           <button type="button" className="btn btn--ink btn--sm" onClick={signOut}>
             {M.signOut}
           </button>
