@@ -27,6 +27,27 @@
 .evx-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
 .evx-club { width: min(100%, 300px); }
 
+/* Tablet y escritorio: cada grupo cabe en una fila, con la etiqueta a la
+   izquierda; así el bloque no se come media pantalla antes de los eventos.
+   (El formulario del <dialog> de móvil no es hijo directo y sigue apilado.) */
+@media (min-width: 816px) {
+  .evx-filters { gap: var(--s-3); padding-block: var(--s-4); }
+  .evx-filters > .evx-form { gap: var(--s-3); align-items: stretch; }
+  .evx-filters > .evx-form .evx-fs { display: flex; align-items: baseline; gap: var(--s-4); }
+  .evx-filters > .evx-form .evx-fs legend { float: left; flex: 0 0 7rem; margin: 0; }
+  .evx-filters > .evx-form .evx-fs .chips { flex: 1 1 auto; min-width: 0; }
+  .evx-filters > .evx-form .evx-row { align-items: center; }
+  .evx-filters > .evx-form .evx-club { flex-direction: row; align-items: baseline; gap: var(--s-4); width: auto; }
+  .evx-filters > .evx-form .evx-club .field__label { flex: 0 0 7rem; }
+  .evx-filters > .evx-form .evx-club .select { width: 280px; }
+}
+/* Escritorio: el contador y Lista/Mes, en una columna a la derecha. */
+@media (min-width: 1072px) {
+  .evx-filters { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-6); }
+  .evx-filters > .evx-form { grid-column: 1; grid-row: 1; }
+  .evx-bar { grid-column: 2; grid-row: 1; flex-direction: column; flex-wrap: nowrap; align-items: flex-end; gap: var(--s-2); }
+}
+
 .evx-chip { position: relative; user-select: none; }
 .evx-chip:has(input:checked) { background: var(--c-inverse); color: var(--c-on-inverse); }
 .evx-chip:has(input:focus-visible) { outline: 3px solid var(--c-focus); outline-offset: 2px; }

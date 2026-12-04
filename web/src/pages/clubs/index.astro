@@ -28,7 +28,7 @@ const jsonLd = {
 >
   <section class="sec--tight" aria-labelledby="h-clubs">
     <div class="col grid">
-      <div class="blk blk--ink snap clubs-head" style="--x:1/9;--y:1;--x12:1/9;--y12:1">
+      <div class="blk blk--ink snap clubs-head" style="--x:1/11;--y:1/3;--x12:1/9;--y12:1/3">
         <h1 id="h-clubs">Clubs</h1>
         <p>Un club de emprendimiento en cada universidad. Entra en el tuyo o en el de al lado.</p>
       </div>
@@ -48,8 +48,10 @@ const jsonLd = {
 </Base>
 
 <style>
-  .clubs-head { justify-content: flex-end; }
-  .clubs-head p { font: var(--t-lead); color: var(--c-on-inverse); max-width: 34em; }
+  /* Cabecera de dos casillas, como la de /eventos. */
+  .clubs-head { justify-content: flex-end; gap: var(--s-2); padding-block: var(--s-4); }
+  .clubs-head h1 { font: 600 clamp(40px, 4vw, 60px) / .95 var(--font-mono); letter-spacing: -.03em; }
+  .clubs-head p { font: var(--t-lead); color: var(--c-on-inverse-muted); max-width: 34em; }
   .clubs-cta { justify-content: center; }
   .clubs-cta p { max-width: 46ch; }
 </style>

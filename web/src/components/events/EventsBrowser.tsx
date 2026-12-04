@@ -242,7 +242,7 @@ export default function EventsBrowser({ events, universities, clubs, initialFilt
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="blk snap evx-filters" style={place({ x: '1/17', y: 4, x12: '1/13', y12: 4 })}>
+      <div className="blk snap evx-filters" style={place({ x: '1/17', y: 3, x12: '1/13', y12: 3 })}>
         <h2 className="vh">{evCopy.filters}</h2>
         <div className="evx-bar">
           <p className="evx-count" role="status" aria-live="polite">
@@ -295,7 +295,7 @@ export default function EventsBrowser({ events, universities, clubs, initialFilt
         )}
       </div>
 
-      <div className="evx-results" style={place({ x: '1/17', y: 6, x12: '1/13', y12: 6 })}>
+      <div className="evx-results" style={place({ x: '1/17', y: 4, x12: '1/13', y12: 4 })}>
         {monthMode ? (
           <Suspense fallback={<div className="blk snap evx-loading" />}>
             <MonthView

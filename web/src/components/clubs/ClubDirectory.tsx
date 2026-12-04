@@ -131,7 +131,7 @@ export default function ClubDirectory({ clubs, universities, firstRow }: Props) 
     <MotionConfig reducedMotion="user" transition={ready ? LAYOUT : { duration: 0 }}>
       <div
         className="blk snap cdir-filters cdir-place"
-        style={{ '--x': '1/17', '--y': `${firstRow - 2}`, '--x12': '1/13', '--y12': `${firstRow - 2}` } as Vars}
+        style={{ '--x': '1/17', '--y': `${firstRow - 1}`, '--x12': '1/13', '--y12': `${firstRow - 1}` } as Vars}
       >
         <h2 className="vh">Filtrar clubs</h2>
         <div className="cdir-search">

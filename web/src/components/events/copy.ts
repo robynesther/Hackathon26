@@ -5,10 +5,9 @@
 export const evCopy = {
   h1: 'Eventos',
   lead: 'Charlas, talleres y quedadas de los clubs de SEA. Filtra por campus y apúntate.',
-  subH: 'En tu calendario',
-  subText: 'Suscríbete y te aparecen todos los eventos, también los que se publiquen después.',
-  subApple: 'Suscribirme (Apple, Outlook)',
-  subGoogle: 'Suscribirme en Google Calendar',
+  subH: 'Suscríbete al calendario',
+  subApple: 'Apple, Outlook',
+  subGoogle: 'Google Calendar',
   filters: 'Filtros',
   filtersN: (n: number) => (n ? `Filtros (${n})` : 'Filtros'),
   uni: 'Universidad',
