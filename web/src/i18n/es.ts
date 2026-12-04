@@ -10,7 +10,7 @@ export const site = {
   description:
     'SEA une a los clubs de emprendimiento de UC3M, UPM, UPV, UCJC, Comillas y CUNEF. Eventos, clubs y gente para montar proyectos entre campus. Únete gratis.',
   motto: 'Hazlo como SEA.',
-  close: 'Sea como sea.',
+  close: 'Sea como SEA',
 };
 
 export const nav = [
