@@ -1,0 +1,54 @@
+---
+/* Cinta de aviso bajo la navegación: el texto corre de izquierda a derecha.
+   Se repite en dos mitades iguales para que el bucle no tenga corte.
+   Para quitarla, borra <LiveBanner /> de Nav.astro. */
+const message = 'Ahora mismo: Hackathon AWS × SEA';
+const items = Array.from({ length: 6 });
+---
+<div class="live">
+  <span class="sr-only">{message}</span>
+  <div class="live__track" aria-hidden="true">
+    {[0, 1].map(() => (
+      <div class="live__half">
+        {items.map(() => (
+          <span class="live__item"><span class="live__dot"></span>{message}</span>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .live {
+    --banner-h: 36px;
+    height: var(--banner-h);
+    overflow: hidden;
+    background: var(--c-accent); color: var(--c-on-accent);
+    box-shadow: inset 0 calc(-1 * var(--rule-strong)) 0 var(--c-fg);
+    display: flex; align-items: center;
+  }
+  .live__track { display: flex; width: max-content; animation: live-run 28s linear infinite; }
+  .live:hover .live__track { animation-play-state: paused; }
+  .live__half { display: flex; }
+  .live__item {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    padding-inline: var(--s-6);
+    font: var(--t-ui); text-transform: uppercase; letter-spacing: .04em; white-space: nowrap;
+  }
+  .live__dot { width: 8px; height: 8px; background: currentColor; animation: live-blink 1.2s steps(2, jump-none) infinite; }
+  /* De izquierda a derecha: la pista empieza desplazada media longitud a la izquierda. */
+  @keyframes live-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+  @keyframes live-blink { 50% { opacity: 0; } }
+
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* La navegación es fija: la página baja lo que mide la cinta y la cuadrícula la sigue. */
+  :global(html:has(.live)) { scroll-padding-top: calc(var(--u) + 36px + var(--s-4)); }
+  :global(body:has(.live) .page) { padding-top: calc(var(--u) + 36px); background-position-y: 36px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .live__track, .live__dot { animation: none; }
+    .live { justify-content: center; }
+    .live__half + .live__half, .live__item + .live__item { display: none; }
+  }
+</style>

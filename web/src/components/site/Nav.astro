@@ -1,6 +1,7 @@
 ---
 import { nav, cta, site } from '~/i18n/es';
 import Icon from '~/components/ui/Icon.astro';
+import LiveBanner from '~/components/site/LiveBanner.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const current = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
@@ -19,6 +20,7 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
       </button>
     </nav>
   </div>
+  <LiveBanner />
 </header>
 
 <dialog id="menu" class="menu" aria-label="Menú">
