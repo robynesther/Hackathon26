@@ -38,7 +38,7 @@ const jsonLd = {
 
   <section class="sec" aria-labelledby="h-own">
     <div class="col grid">
-      <div class="blk blk--ink snap clubs-cta" style="--x:5/17;--y:1;--x12:3/13;--y12:1">
+      <div class="blk blk--ink blk--center snap clubs-cta" style="--x:3/15;--y:1;--x12:2/12;--y12:1">
         <h2 id="h-own">{home.clubsCtaH2}</h2>
         <p>{home.clubsCtaText}</p>
         <a class="btn btn--red" href="/unirme?club=1">{cta.registerClub}</a>
@@ -52,6 +52,6 @@ const jsonLd = {
   .clubs-head { justify-content: flex-end; gap: var(--s-2); padding-block: var(--s-4); }
   .clubs-head h1 { font: 600 clamp(40px, 4vw, 60px) / .95 var(--font-mono); letter-spacing: -.03em; }
   .clubs-head p { font: var(--t-lead); color: var(--c-on-inverse-muted); max-width: 34em; }
-  .clubs-cta { justify-content: center; }
   .clubs-cta p { max-width: 46ch; }
+  .clubs-cta .btn { align-self: center; }
 </style>
