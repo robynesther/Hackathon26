@@ -1,0 +1,17 @@
+---
+import Base from '~/layouts/Base.astro';
+import SignIn from '~/components/account/SignIn';
+import { account as A } from '~/components/join/copy';
+---
+<Base title="Entrar" description="Entra en SEA con tu email: te mandamos un código, sin contraseñas." noindex>
+  <section class="sec--tight" aria-labelledby="h-enter">
+    <div class="col grid">
+      <div class="blk blk--ink snap" style="--x:2/8;--y:1/2;--x12:1/6;--y12:1/2">
+        <h1 id="h-enter">{A.h1}</h1>
+        <p>{A.lead}</p>
+        <noscript><p><strong>{A.noJs}</strong></p></noscript>
+      </div>
+      <SignIn client:load />
+    </div>
+  </section>
+</Base>

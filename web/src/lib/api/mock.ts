@@ -18,7 +18,10 @@ interface Store {
 function read(): Store {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { members: {}, clubApplications: [], ...(JSON.parse(raw) as Store) };
+    if (raw) {
+      const s = JSON.parse(raw) as Partial<Store>;
+      return { members: s.members ?? {}, clubApplications: s.clubApplications ?? [] };
+    }
   } catch {
     /* vacío */
   }

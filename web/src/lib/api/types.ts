@@ -38,8 +38,9 @@
  *   `application/x-www-form-urlencoded`: los mismos nombres de campo, `clubIds`
  *   repetido, `consent=on` (el backend pone `consentAt` = ahora) y `fax`
  *   (trampa para bots: si viene relleno, responder como si todo fuera bien y
- *   descartar). Responder 303 a `${SITE_URL}/unirme?ok=member` o `?ok=club`
- *   (con errores: 303 a `/unirme?error=1` o `/unirme?club=1&error=1`).
+ *   descartar). Responder 303 a `${SITE_URL}/unirme#ok-member` o
+ *   `${SITE_URL}/unirme#ok-club` (con errores: 303 a `${SITE_URL}/unirme#error`).
+ *   La página es estática: el mensaje sale por `:target`, sin JS.
  *   Con JSON también llega `fax` si un bot lo rellena: mismo trato.
  *
  * POST   /events/{eventId}/rsvp       [auth] → 200 { "eventId", "status": "going"|"waitlist" }

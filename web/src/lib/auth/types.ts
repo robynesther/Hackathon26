@@ -60,8 +60,11 @@ export interface SeaAuthGlobal {
   /** Guarda o quita el club; devuelve el nuevo estado. */
   toggleSavedClub(clubId: string): Promise<boolean>;
   isGoing(eventId: string): Promise<boolean>;
-  /** Apunta al evento; `waitlist` si no quedan plazas. */
-  rsvp(eventId: string): Promise<'going' | 'waitlist'>;
+  /**
+   * Apunta al evento. Nunca lanza: `ok: false` con `message` listo para
+   * enseñar; `status: 'waitlist'` si quedó en lista de espera.
+   */
+  rsvp(eventId: string): Promise<{ ok: boolean; status?: 'going' | 'waitlist'; message?: string }>;
   cancelRsvp(eventId: string): Promise<void>;
 }
 

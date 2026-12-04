@@ -1,0 +1,40 @@
+/* Mi SEA: listas con filete, caja de fecha y datos del socio. */
+.ms-hello { font: var(--t-h3); letter-spacing: var(--track-tight); }
+.ms-dl { margin: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+.ms-dl dt { font: 700 13px / 1.3 var(--font-mono); color: var(--c-fg-muted); }
+.ms-dl dd { margin: 0; font: var(--t-body); }
+.ms-break { overflow-wrap: anywhere; }
+.ms-data__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: auto; padding-top: var(--s-3); }
+.ms-data .tag--pending { align-self: flex-start; }
+
+.ms-sub { margin-top: var(--s-3); }
+.ms-err { display: flex; gap: var(--s-2); align-items: baseline; }
+.ms-err::before { content: ""; flex: 0 0 8px; height: 8px; background: var(--c-accent); }
+.ms-events .btn--red { margin-top: var(--s-1); }
+
+.ms-list { list-style: none; margin: 0; padding: 0; }
+.ms-row {
+  display: flex; align-items: center; gap: var(--s-4);
+  padding: var(--s-3) 0; box-shadow: inset 0 1px 0 var(--c-line);
+}
+.ms-row:last-child { box-shadow: inset 0 1px 0 var(--c-line), inset 0 -1px 0 var(--c-line); }
+.ms-row__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ms-row__title { font: 700 17px / 1.3 var(--font-mono); text-decoration: none; }
+.ms-row__title:hover { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+.ms-row .tag { margin-top: var(--s-1); }
+.ms-row.is-cancelled .ms-row__title { text-decoration: line-through; }
+.ms-list--past .ms-row { opacity: .72; }
+.ms-list--past .datebox { background: var(--c-bg); color: var(--c-fg); outline: var(--rule-strong) solid var(--c-line-strong); outline-offset: calc(-1 * var(--rule-strong)); }
+.ms-mono {
+  display: grid; place-items: center; flex: 0 0 auto;
+  min-width: var(--u); height: var(--u); padding: 0 6px;
+  outline: var(--rule-strong) solid var(--c-line-strong); outline-offset: calc(-1 * var(--rule-strong));
+  font: 700 14px / 1 var(--font-mono);
+}
+@media (max-width: 479px) {
+  .ms-row { flex-wrap: wrap; }
+  .ms-row > .linkbtn { margin-left: calc(var(--u) + var(--s-4)); }
+}
+
+/* /entrar */
+.signin__join { margin-top: var(--s-2); }

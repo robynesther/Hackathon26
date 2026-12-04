@@ -1,5 +1,5 @@
 import { authMode, getAuth } from './index';
-import { getApi } from '~/lib/api';
+import { ApiError, getApi } from '~/lib/api';
 
 /**
  * Instala `window.seaAuth` para las islas que no son de cuenta (apuntarse a
@@ -34,7 +34,22 @@ export function installSeaAuth(): void {
       return !saved;
     },
     isGoing: async (eventId) => (await me()).rsvpEventIds.includes(eventId),
-    rsvp: async (eventId) => (await getApi().rsvp(eventId)).status,
+    async rsvp(eventId) {
+      try {
+        return { ok: true, status: (await getApi().rsvp(eventId)).status };
+      } catch (e) {
+        const code = e instanceof ApiError ? e.code : 'network';
+        const message =
+          code === 'full'
+            ? 'No quedan plazas.'
+            : code === 'unauthorized'
+              ? 'Tu sesión ha caducado. Entra otra vez para apuntarte.'
+              : code === 'network'
+                ? 'No hay conexión. Revisa tu red y vuelve a probar.'
+                : 'No se ha podido apuntar. Vuelve a probar en un momento.';
+        return { ok: false, message };
+      }
+    },
     cancelRsvp: (eventId) => getApi().cancelRsvp(eventId),
   };
   window.dispatchEvent(new CustomEvent('sea:auth', { detail: { signedIn: false } }));

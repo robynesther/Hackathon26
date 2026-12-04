@@ -1,0 +1,59 @@
+---
+import Base from '~/layouts/Base.astro';
+import JoinForms from '~/components/join/JoinForms';
+import { getRepo } from '~/lib/repo';
+import { API_URL } from '~/lib/api';
+import { join as J } from '~/components/join/copy';
+
+const repo = getRepo();
+const [universities, clubs] = await Promise.all([repo.listUniversities(), repo.listClubs()]);
+const short = Object.fromEntries(universities.map((u) => [u.id, u.short]));
+const uniOptions = universities.map((u) => ({ id: u.id, short: u.short, name: u.name }));
+const clubOptions = clubs.map((c) => ({ id: c.id, name: c.name, uni: short[c.universityId] ?? '' }));
+---
+<Base title={J.h1} description="Únete gratis a SEA, la red de clubs de emprendimiento universitarios. Nombre, email y universidad: menos de un minuto.">
+  <section class="sec--tight" aria-labelledby="h-join">
+    <div class="col grid">
+      <div class="join-aside" style="--x:1/7;--y:1/2;--x12:1/5;--y12:1/2">
+        <div class="blk blk--ink snap">
+          <h1 id="h-join">{J.h1}</h1>
+          <p>{J.lead}</p>
+        </div>
+        <div class="blk snap">
+          <h2 class="h4">{J.afterH}</h2>
+          <ol class="join-steps">
+            {J.after.map((s, i) => (
+              <li><span class="num" aria-hidden="true">{i + 1}</span><span>{s}</span></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+
+      <!-- Respuestas del envío sin JS (la API redirige a /unirme#ok-member, #ok-club o #error). -->
+      <div id="ok-member" class="blk snap nojs-msg" role="status" style="--x:7/17;--x12:5/13">
+        <p class="h4">{J.okStudentH}</p>
+        <p>{J.okStudentNoJs}</p>
+      </div>
+      <div id="ok-club" class="blk snap nojs-msg" role="status" style="--x:7/17;--x12:5/13">
+        <p class="h4">{J.okClubH}</p>
+        <p>{J.okClubTextNoJs}</p>
+      </div>
+      <div id="error" class="blk snap nojs-msg" role="alert" style="--x:7/17;--x12:5/13">
+        <p>{J.failNoJs}</p>
+      </div>
+
+      <JoinForms client:load universities={uniOptions} clubs={clubOptions} apiUrl={API_URL} />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .join-aside { display: flex; flex-direction: column; align-self: start; }
+  @media (max-width: 815px) { .join-aside { gap: var(--u); } }
+  @media (min-width: 816px) { .join-aside { position: sticky; top: calc(2 * var(--u)); } }
+  .join-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+  .join-steps li { display: flex; gap: var(--s-4); align-items: baseline; }
+  .join-steps .num { font-size: 28px; min-width: 1ch; }
+  .nojs-msg:not(:target) { display: none; }
+  .nojs-msg { grid-row: auto; }
+</style>
