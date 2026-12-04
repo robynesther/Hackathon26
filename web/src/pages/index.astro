@@ -109,9 +109,14 @@ const jsonLd = {
   @media (max-width: 815px) {
     .home-clubs-all { justify-content: flex-start; }
   }
-  /* El muro pegado a la cabecera: sin la fila vacía de arriba, el bloque rojo
-     y sus botones caben en la primera pantalla de un portátil (~875 px de alto). */
+  /* El muro casi pegado a la cabecera: en vez de una fila vacía entera, un
+     cuarto de casilla, para que el bloque rojo y sus botones quepan en la
+     primera pantalla de un portátil. La cuadrícula del fondo se desplaza lo
+     mismo para que los bordes del muro sigan cayendo sobre sus líneas
+     (con la franja en vivo, que ya la baja 36 px, se suman). */
   @media (min-width: 816px) {
-    .sec--tight.home-top { padding-top: 0; }
+    :global(.page:has(.home-top)) { --home-gap: calc(var(--u) / 4); background-position-y: var(--home-gap); }
+    :global(body:has(.live) .page:has(.home-top)) { background-position-y: calc(36px + var(--home-gap)); }
+    .sec--tight.home-top { padding-top: var(--home-gap); }
   }
 </style>
