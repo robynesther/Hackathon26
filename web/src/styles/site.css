@@ -25,13 +25,8 @@ input, select, textarea, button { font: inherit; color: inherit; }
 }
 
 /* --- Marca ------------------------------------------------------------- */
-.brand { display: inline-flex; align-items: center; gap: var(--s-3); }
-.brand__mark {
-  display: inline-grid; place-items: center;
-  height: 32px; padding: 0 8px;
-  background: var(--c-inverse); color: var(--c-on-inverse); /* el rojo de la cabecera es del botón */
-  font: 700 16px / 1 var(--font-mono); letter-spacing: .02em;
-}
+.brand { display: inline-flex; align-items: center; gap: var(--s-3); color: inherit; text-decoration: none; }
+
 
 /* --- Navegación: botón de menú (solo móvil) ----------------------------- */
 .menu-btn {
@@ -64,7 +59,7 @@ input, select, textarea, button { font: inherit; color: inherit; }
 .menu[open] { display: flex; }
 .menu::backdrop { background: var(--sea-ink); }
 .menu__top { display: flex; align-items: center; justify-content: space-between; height: var(--u); }
-.menu__top .brand__mark { background: var(--sea-white); color: var(--sea-ink); }
+.menu__top .brand { --logo-mark: currentColor; } /* sobre tinta, sin rojo */
 .menu__links { display: flex; flex-direction: column; flex: 1; }
 .menu__links a {
   font: 600 clamp(36px, 11vw, 56px) / 1.15 var(--font-mono); letter-spacing: -.02em;

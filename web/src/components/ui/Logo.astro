@@ -1,0 +1,33 @@
+---
+/**
+ * Logo de SEA («enlace encaje»): dos piezas rojas que encajan + «SEA».
+ * Las letras van en currentColor (tinta en blanco, blanco en tinta). La marca
+ * es roja salvo que el contenedor ponga --logo-mark: sobre tinta no hay rojo,
+ * así que en fondos negros se pinta en el color del texto.
+ * Decorativo: el enlace que lo envuelve lleva el nombre accesible.
+ * Fuente: SEA-enlace-encaje.svg (228 × 88).
+ */
+interface Props {
+  class?: string;
+  /** Alto en px; el ancho sale de la proporción del logo. */
+  height?: number;
+}
+const { class: cls, height = 32 } = Astro.props;
+---
+<svg class:list={['logo', cls]} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 88" height={height} width={Math.round((height * 228) / 88)} aria-hidden="true" focusable="false">
+  <g class="logo__mark">
+    <path fill-rule="evenodd" d="M 8,8 59,8 59,19 19,19 19,52 30,52 30,37 41,37 41,63 8,63 Z" />
+    <path fill-rule="evenodd" d="M 80,80 29,80 29,69 69,69 69,36 58,36 58,51 47,51 47,25 80,25 Z" />
+  </g>
+  <g class="logo__type">
+    <path fill-rule="evenodd" d="M 106,22 131,22 131,31 108,31 108,39 123,39 131,47 131,58 123,66 98,66 98,57 121,57 121,48 106,48 98,40 98,30 Z" />
+    <path fill-rule="evenodd" d="M 141,22 173,22 173,31 151,31 151,39 167,39 167,48 151,48 151,57 173,57 173,66 141,66 Z" />
+    <path fill-rule="evenodd" d="M 181,66 194,22 207,22 220,66 210,66 207,56 194,56 191,66 Z M 196.5,47 204.5,47 200.5,32 Z" />
+  </g>
+</svg>
+
+<style>
+  .logo { display: block; flex: 0 0 auto; }
+  .logo__mark { fill: var(--logo-mark, var(--sea-red)); }
+  .logo__type { fill: currentColor; }
+</style>

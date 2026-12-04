@@ -1,6 +1,7 @@
 ---
 import { nav, cta, site } from '~/i18n/es';
 import Icon from '~/components/ui/Icon.astro';
+import Logo from '~/components/ui/Logo.astro';
 import LiveBanner from '~/components/site/LiveBanner.astro';
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -9,7 +10,7 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
 <header class="nav">
   <div class="col nav__in">
     <a class="nav__brand brand" href="/" aria-label="SEA, inicio">
-      <span class="brand__mark" aria-hidden="true">SEA</span><span class="nav__sub"> · {site.fullName}</span>
+      <Logo /><span class="nav__sub"> · {site.fullName}</span>
     </a>
     <nav class="nav__links" aria-label="Principal">
       {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
@@ -27,7 +28,7 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
 
 <dialog id="menu" class="menu" aria-label="Menú">
   <div class="menu__top">
-    <span class="brand__mark">SEA</span>
+    <a class="brand" href="/" aria-label="SEA, inicio"><Logo /></a>
     <button class="menu-btn menu-btn--inv" type="button" data-menu-close>
       <Icon name="x" /><span>{cta.close}</span>
     </button>
