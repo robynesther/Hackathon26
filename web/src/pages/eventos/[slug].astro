@@ -1,0 +1,227 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '~/layouts/Base.astro';
+import EventCard from '~/components/events/EventCard.astro';
+import ShareActions from '~/components/events/ShareActions.astro';
+import RsvpButton from '~/components/events/RsvpButton';
+import Icon from '~/components/ui/Icon.astro';
+import SampleTag from '~/components/ui/SampleTag.astro';
+import { evCopy } from '~/components/events/copy';
+import { getRepo } from '~/lib/repo';
+import { EVENT_TYPE_LABEL } from '~/lib/domain/types';
+import { dayNum, monthShort, spotsLeft, timeRange } from '~/lib/dates';
+import { googleCalendarUrl, mapsUrl } from '~/lib/calendar-links';
+import { labels } from '~/i18n/es';
+
+export const getStaticPaths = (async () => {
+  const events = await getRepo().listEvents({ from: '1970-01-01T00:00:00Z', includeCancelled: true });
+  return events.map((e) => ({ params: { slug: e.slug } }));
+}) satisfies GetStaticPaths;
+
+const repo = getRepo();
+const e = Astro.params.slug ? await repo.getEventBySlug(Astro.params.slug) : undefined;
+if (!e || e.status === 'draft') return new Response('No encontrado', { status: 404 });
+
+const [uni, club, upcoming] = await Promise.all([
+  e.universityId ? repo.getUniversity(e.universityId) : undefined,
+  e.clubId ? repo.getClub(e.clubId) : undefined,
+  repo.listEvents({ limit: 4 }),
+]);
+const more = upcoming.filter((x) => x.id !== e.id).slice(0, 3);
+const [universities, clubs] = await Promise.all([repo.listUniversities(), repo.listClubs()]);
+const uniById = Object.fromEntries(universities.map((u) => [u.id, u]));
+const clubById = Object.fromEntries(clubs.map((c) => [c.id, c]));
+
+const pageUrl = new URL(`/eventos/${e.slug}`, Astro.site).toString();
+const vt = `ev-${e.slug}`;
+const cancelled = e.status === 'cancelled';
+const past = new Date(e.endsAt) < new Date();
+const left = spotsLeft(e);
+const full = left === 0;
+const longDay = new Intl.DateTimeFormat('es-ES', { timeZone: e.timeZone, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(e.startsAt));
+const organizer = club?.name ?? 'SEA';
+const paragraphs = e.description.split(/\n{2,}/);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: e.title,
+  description: e.summary,
+  url: pageUrl,
+  startDate: e.startsAt,
+  endDate: e.endsAt,
+  eventStatus: cancelled ? 'https://schema.org/EventCancelled' : 'https://schema.org/EventScheduled',
+  eventAttendanceMode: e.online ? 'https://schema.org/OnlineEventAttendanceMode' : 'https://schema.org/OfflineEventAttendanceMode',
+  location: e.online
+    ? { '@type': 'VirtualLocation', url: pageUrl }
+    : { '@type': 'Place', name: e.venue, address: { '@type': 'PostalAddress', addressLocality: e.city, addressCountry: 'ES' } },
+  organizer: {
+    '@type': 'Organization',
+    name: club?.name ?? 'SEA · Spanish Entrepreneurship Association',
+    url: new URL(club ? `/clubs/${club.slug}` : '/', Astro.site).toString(),
+  },
+  isAccessibleForFree: e.free,
+  ...(e.capacity != null && { maximumAttendeeCapacity: e.capacity }),
+  ...(e.free && {
+    offers: {
+      '@type': 'Offer',
+      price: 0,
+      priceCurrency: 'EUR',
+      url: pageUrl,
+      availability: full ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+    },
+  }),
+};
+---
+<Base title={e.title} description={e.summary} jsonLd={jsonLd}>
+  <article aria-labelledby="ev-h1">
+    <section class="sec--tight">
+      <div class="col grid">
+        <header class="blk blk--ink snap evd-head" style="--x:1/11;--y:1/5;--x12:1/9;--y12:1/5">
+          <div class="evd-top">
+            <span class="datebox evd-date" style={`view-transition-name:${vt}-date`}>
+              <b>{dayNum(e.startsAt, e.timeZone)}</b><span>{monthShort(e.startsAt, e.timeZone)}</span>
+            </span>
+            <div class="evd-tags">
+              {cancelled && <span class="tag">{evCopy.cancelled}</span>}
+              <span class="tag">{EVENT_TYPE_LABEL[e.type]}</span>
+              <span class="tag">{uni?.short ?? 'SEA'}</span>
+              <SampleTag show={!!e.sample} />
+            </div>
+          </div>
+          <h1 id="ev-h1" class:list={['evd-title', cancelled && 'evd-title--x']} style={`view-transition-name:${vt}-title`}>{e.title}</h1>
+          <p class="lead evd-lead">{e.summary}</p>
+        </header>
+
+        <aside class="blk snap evd-act" style="--x:11/17;--y:1/5;--x12:9/13;--y12:1/5" aria-label="Apuntarse">
+          {cancelled ? (
+            <>
+              <h2 class="evd-act__h">{evCopy.cancelled}</h2>
+              <p>{evCopy.cancelledText}</p>
+            </>
+          ) : past ? (
+            <>
+              <h2 class="evd-act__h">{evCopy.past}</h2>
+              <p>{evCopy.pastText}</p>
+            </>
+          ) : (
+            <>
+              {left == null ? (
+                <p class="evd-spots"><b>{evCopy.noCap}</b></p>
+              ) : full ? (
+                <p class="evd-spots"><b>{labels.full}: no quedan plazas.</b></p>
+              ) : (
+                <p class="evd-spots">
+                  <b class="evd-n">{left}</b> <span>{left === 1 ? evCopy.spotLeft : evCopy.spotsLeft}{e.capacity ? ` de ${e.capacity}` : ''}</span>
+                </p>
+              )}
+              <RsvpButton client:load eventId={e.id} slug={e.slug} full={full} />
+              {e.audience === 'universidad' && uni && <p class="small">{evCopy.uniOnlyNote(uni.short)}</p>}
+            </>
+          )}
+          <div class="evd-cal">
+            <h2 class="h4">{evCopy.addCal}</h2>
+            <ul role="list">
+              {!cancelled && (
+                <li><a class="link-arrow" href={googleCalendarUrl(e, pageUrl)} target="_blank" rel="noopener noreferrer"><Icon name="cal" /> {evCopy.google}</a></li>
+              )}
+              <li><a class="link-arrow" href={`/eventos/${e.slug}.ics`} download={`${e.slug}.ics`}><Icon name="cal" /> {evCopy.ics}</a></li>
+            </ul>
+          </div>
+          <ShareActions url={pageUrl} title={e.title} text={e.summary} />
+        </aside>
+
+        <section class="blk snap evd-facts" style="--x:1/11;--y:5;--x12:1/9;--y12:5" aria-label="Datos del evento">
+          <dl class="facts">
+            <div>
+              <dt class="h4"><Icon name="cal" /> {evCopy.when}</dt>
+              <dd><time datetime={e.startsAt} class="cap">{longDay}</time></dd>
+              <dd class="muted">{timeRange(e)}</dd>
+            </div>
+            <div>
+              <dt class="h4"><Icon name="pin" /> {evCopy.where}</dt>
+              <dd>{e.online ? 'Online' : e.venue}</dd>
+              {!e.online && <dd class="muted">{e.city}</dd>}
+              {!e.online && e.venue !== labels.tbc && (
+                <dd><a class="link-arrow" href={mapsUrl(e)} target="_blank" rel="noopener noreferrer">{evCopy.howToGet} <Icon name="arrow" /></a></dd>
+              )}
+            </div>
+            <div>
+              <dt class="h4"><Icon name="users" /> {evCopy.organizer}</dt>
+              <dd>{club ? <a href={`/clubs/${club.slug}`}>{club.name}</a> : organizer}</dd>
+              {uni && <dd class="muted">{uni.name}</dd>}
+            </div>
+            <div>
+              <dt class="h4"><Icon name="check" /> {evCopy.forWho}</dt>
+              <dd>{e.audience === 'abierto' ? labels.openToAll : labels.uniOnly}</dd>
+              {e.free && <dd class="muted">{labels.free}</dd>}
+            </div>
+          </dl>
+        </section>
+
+        <nav class="blk blk--band snap evd-back" style="--x:11/17;--y:5;--x12:9/13;--y12:5" aria-label="Volver">
+          <a class="link-arrow" href="/eventos">{evCopy.back} <Icon name="arrow" /></a>
+        </nav>
+
+        <section class="blk snap evd-desc" style="--x:1/11;--y:7;--x12:1/9;--y12:7" aria-labelledby="ev-about">
+          <h2 id="ev-about">{evCopy.about}</h2>
+          {paragraphs.map((p) => <p class="evd-p">{p}</p>)}
+        </section>
+      </div>
+    </section>
+  </article>
+
+  {more.length > 0 && (
+    <section class="sec" aria-labelledby="ev-more">
+      <div class="col grid">
+        <div class="blk snap sec-head" style="--x:1/5;--y:1/5;--x12:1/13;--y12:1/2">
+          <h2 id="ev-more">{evCopy.more}</h2>
+          <a class="link-arrow" href="/eventos">{evCopy.back} <Icon name="arrow" /></a>
+        </div>
+        {more.map((m, i) => (
+          <EventCard
+            event={m}
+            university={m.universityId ? uniById[m.universityId] : undefined}
+            club={m.clubId ? clubById[m.clubId] : undefined}
+            style={`--x:${5 + i * 4}/${9 + i * 4};--y:1/5;--x12:${1 + i * 4}/${5 + i * 4};--y12:2/6;--d:${i}`}
+            data-reveal
+          />
+        ))}
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .evd-head { gap: var(--s-5); }
+  .evd-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-4); }
+  .evd-tags { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); }
+  .evd-title { max-width: 18ch; }
+  .evd-title--x { text-decoration: line-through; text-decoration-thickness: 3px; }
+  .evd-lead { color: var(--c-on-inverse-muted); }
+
+  .evd-act { gap: var(--s-4); }
+  .evd-act__h { font: var(--t-h3); }
+  .evd-spots { display: flex; align-items: baseline; gap: var(--s-2); font: 700 15px / 1.3 var(--font-mono); }
+  .evd-n { font: var(--t-num); font-variant-numeric: tabular-nums; }
+  .evd-cal { display: flex; flex-direction: column; gap: var(--s-1); margin-top: var(--s-2); }
+  .evd-cal ul { list-style: none; margin: 0; padding: 0; }
+  .evd-cal .link-arrow { min-height: 40px; }
+
+  .evd-facts dl { margin: 0; }
+  .evd-facts dt { display: flex; align-items: center; gap: var(--s-2); margin-bottom: var(--s-1); }
+  .evd-facts dt :global(.icon) { color: var(--c-accent); }
+  .evd-facts dd { margin: 0; }
+  .evd-facts dd a:not(.link-arrow) { text-decoration-color: var(--c-accent); }
+  .evd-facts .link-arrow { margin-top: var(--s-1); min-height: 32px; }
+  .cap { display: inline-block; }
+  .cap::first-letter { text-transform: uppercase; }
+
+  .evd-back { justify-content: flex-start; align-self: start; padding-inline: var(--pad); }
+  .evd-desc h2 { font: var(--t-h3); }
+  .evd-p { max-width: 34em; }
+
+  @media (max-width: 815px) {
+    .evd-top { flex-direction: row; }
+  }
+</style>

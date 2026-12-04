@@ -1,0 +1,198 @@
+/* =========================================================================
+   /eventos · filtros, lista por meses y vista de mes.
+   Todo mide casillas: las rejillas anidadas usan las mismas columnas de --u
+   que la página, y cada bloque lleva .snap.
+   ========================================================================= */
+
+/* La isla es hija de la .grid de la página a través de <astro-island>
+   (display: contents): `.grid > *` no llega a sus bloques, así que se
+   colocan aquí con las mismas variables. */
+@media (min-width: 816px) {
+  .evx-filters, .evx-results { grid-column: var(--x12, var(--x, 1 / -1)); grid-row: var(--y12, var(--y, auto)); min-width: 0; }
+}
+@media (min-width: 1072px) {
+  .evx-filters, .evx-results { grid-column: var(--x, 1 / -1); grid-row: var(--y, auto); }
+}
+
+/* --- Filtros ------------------------------------------------------------ */
+.evx-filters { gap: var(--s-5); padding-block: var(--s-6); }
+.evx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-6); }
+.evx-count { font: var(--t-h4); font-variant-numeric: tabular-nums; }
+.evx-clear { min-height: 44px; }
+.evx-spacer { flex: 1 1 0; }
+
+.evx-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
+.evx-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
+.evx-fs legend { padding: 0; margin-bottom: var(--s-2); }
+.evx-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
+.evx-club { width: min(100%, 300px); }
+
+.evx-chip { position: relative; user-select: none; }
+.evx-chip:has(input:checked) { background: var(--c-inverse); color: var(--c-on-inverse); }
+.evx-chip:has(input:focus-visible) { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.evx-week, .evx-daychip { min-height: 48px; }
+.evx-box {
+  position: relative; width: 18px; height: 18px; flex: 0 0 auto;
+  border: var(--rule-strong) solid currentColor;
+}
+.evx-week:has(input:checked) .evx-box { background: var(--sea-white); }
+.evx-week:has(input:checked) .evx-box::after {
+  content: ""; position: absolute; left: 4px; top: 0; width: 5px; height: 10px;
+  border: solid var(--sea-ink); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.evx-daychip { background: var(--c-inverse); color: var(--c-on-inverse); }
+.evx-daychip .icon { width: 16px; height: 16px; }
+
+/* Móvil: los filtros viven en un <dialog> a pantalla completa. */
+.evx-dialog {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  margin: 0; padding: 0; border: 0;
+  background: var(--c-bg); color: var(--c-fg);
+}
+.evx-dialog[open] { display: flex; flex-direction: column; }
+.evx-dialog::backdrop { background: var(--sea-ink); }
+.evx-dialog__top {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+  min-height: var(--u); padding: 0 var(--gutter);
+  box-shadow: inset 0 calc(-1 * var(--rule-strong)) 0 var(--c-fg);
+}
+.evx-dialog__top h2 { font: var(--t-h3); }
+.evx-dialog__body { flex: 1 1 auto; overflow: auto; padding: var(--s-6) var(--gutter); }
+.evx-dialog__body .evx-form { flex-direction: column; gap: var(--s-6); }
+.evx-dialog__body .evx-club { width: 100%; }
+.evx-dialog__foot {
+  display: flex; flex-direction: column; align-items: center; gap: var(--s-2);
+  padding: var(--s-4) var(--gutter) var(--s-5);
+  box-shadow: inset 0 var(--rule) 0 var(--c-line);
+}
+.evx-ghost { background: transparent; color: var(--c-fg); text-decoration: underline; text-underline-offset: 4px; align-self: center; }
+
+/* --- Resultados --------------------------------------------------------- */
+.evx-results { position: relative; display: flex; flex-direction: column; gap: var(--u); min-width: 0; }
+.evx-month { position: relative; }
+.evx-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--u); }
+.evx-cell { display: flex; min-width: 0; }
+.evx-cell > .evc { flex: 1 1 auto; min-width: 0; }
+
+/* Lista: una agenda. El mes es una franja de tinta a todo el ancho y cada
+   evento, una fila; las filas se tocan y comparten filete. */
+.evx-grid--list { row-gap: 0; }
+.evx-mhead {
+  flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
+  min-height: var(--u); padding-block: var(--s-3);
+}
+.evx-mhead h2 { font: var(--t-h3); letter-spacing: var(--track-tight); }
+.evx-mcount { font: var(--t-ui); font-variant-numeric: tabular-nums; color: var(--c-on-inverse-muted); }
+
+/* Fila de evento: cuándo y dónde se leen sin esfuerzo, en tinta, no en gris. */
+.evx-grid--list .evc { padding-block: var(--s-5); }
+.evx-grid--list .evc__when {
+  margin-top: 0;
+  font: var(--t-ui); font-variant-numeric: tabular-nums; color: var(--c-fg);
+}
+.evx-grid--list .evc__meta { font: var(--t-body); color: var(--c-fg); }
+.evx-grid--list .evc--cancelled :is(.evc__when, .evc__meta) { color: var(--c-fg-muted); }
+
+.evx-empty h2 { font: var(--t-h3); }
+.evx-empty .btn { margin-top: var(--s-3); }
+.evx-loading { min-height: calc(8 * var(--u)); }
+
+@media (max-width: 815px) {
+  /* Antes de hidratar, en móvil no se enseña el formulario entero. */
+  .js .evx-filters > .evx-form { display: none; }
+}
+@media (min-width: 816px) {
+  .evx-grid {
+    grid-template-columns: repeat(var(--cols), var(--u));
+    grid-auto-rows: minmax(var(--u), auto);
+    row-gap: 0;
+  }
+  .evx-grid > * { grid-column: span 4; }
+  .evx-grid > .evx-empty { grid-column: span 8; }
+  .evx-grid--8 { grid-template-columns: repeat(8, var(--u)); }
+  .evx-grid--8 > .evx-phead { grid-column: 1 / -1; }
+
+  /* Agenda: fecha | título, hora y lugar | tipo, campus y plazas. */
+  .evx-grid--list > * { grid-column: 1 / -1; }
+  .evx-grid--list .evc {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date title tags"
+      "date when  foot"
+      "date meta  foot";
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s-6); row-gap: var(--s-2);
+    align-items: start;
+  }
+  .evx-grid--list .evc__top { display: contents; }
+  .evx-grid--list .datebox { grid-area: date; }
+  .evx-grid--list .evc__tags { grid-area: tags; }
+  .evx-grid--list .evc__title { grid-area: title; }
+  .evx-grid--list .evc__when { grid-area: when; }
+  .evx-grid--list .evc__meta { grid-area: meta; flex-direction: row; flex-wrap: wrap; gap: var(--s-1) var(--s-5); }
+  .evx-grid--list .evc__foot { grid-area: foot; align-self: end; justify-content: flex-end; margin-top: 0; }
+}
+
+/* --- Vista de mes ------------------------------------------------------- */
+.evx-mview { display: grid; grid-template-columns: repeat(var(--cols), var(--u)); align-items: start; }
+.evx-mview > .cal { grid-column: 1 / 8; }
+.evx-mview > .evx-panel { grid-column: 9 / 17; display: flex; flex-direction: column; }
+.evx-phead { gap: var(--s-2); padding-block: var(--s-5); }
+.evx-phead h2 { font: var(--t-h3); }
+.evx-phead__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.evx-pcount { font: var(--t-h4); font-variant-numeric: tabular-nums; }
+
+/* Calendario: react-day-picker sin su CSS. Cada día es una casilla. */
+.cal { padding: 0; gap: 0; overflow: hidden; }
+.cal .rdp-root, .cal .rdp-months, .cal .rdp-month { position: relative; }
+.cal .rdp-nav { position: absolute; top: 0; right: 0; z-index: 2; display: flex; height: var(--u); }
+.cal .rdp-button_previous, .cal .rdp-button_next {
+  display: grid; place-items: center;
+  width: var(--u); height: var(--u); padding: 0;
+  border: 0; background: var(--c-bg); color: var(--c-fg);
+  box-shadow: inset var(--rule) 0 0 var(--c-line);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.cal .rdp-button_previous:hover:not(:disabled), .cal .rdp-button_next:hover:not(:disabled) { background: var(--c-inverse); color: var(--c-on-inverse); }
+.cal .rdp-button_previous:disabled, .cal .rdp-button_next:disabled,
+.cal .rdp-button_previous[aria-disabled="true"], .cal .rdp-button_next[aria-disabled="true"] { color: var(--c-fg-muted); opacity: .4; cursor: not-allowed; }
+.cal .rdp-button_previous:focus-visible, .cal .rdp-button_next:focus-visible { outline-offset: -5px; }
+.cal .rdp-chevron { width: 22px; height: 22px; fill: currentColor; }
+.cal .rdp-month_caption { display: flex; align-items: center; height: var(--u); padding: 0 var(--s-5); }
+.cal .rdp-caption_label { font: var(--t-h3); letter-spacing: var(--track-tight); }
+.cal .rdp-caption_label::first-letter { text-transform: uppercase; }
+
+.cal .rdp-month_grid { width: calc(7 * var(--u)); table-layout: fixed; border-collapse: collapse; border-spacing: 0; }
+.cal .rdp-weekday {
+  height: var(--u); padding: 0;
+  font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase;
+  color: var(--c-fg-muted);
+  box-shadow: inset 0 var(--rule) 0 var(--c-line);
+}
+.cal .rdp-day {
+  width: var(--u); height: var(--u); padding: 0;
+  box-shadow: inset var(--rule) var(--rule) 0 var(--c-line);
+}
+.cal .rdp-day_button {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  width: 100%; height: 100%; margin: 0; padding: 8px 10px;
+  border: 0; background: transparent; color: inherit;
+  font: 500 clamp(15px, calc(var(--u) * .24), 19px) / 1 var(--font-mono); font-variant-numeric: tabular-nums;
+  text-align: left; cursor: default;
+}
+.cal .has-ev .rdp-day_button { font-weight: 700; cursor: pointer; }
+.cal .has-ev:not(.rdp-selected):not(.rdp-today) .rdp-day_button:hover { box-shadow: inset 0 0 0 var(--rule-strong) var(--c-fg); }
+.cal .is-past { color: var(--c-fg-muted); }
+.cal .rdp-outside .rdp-day_button { visibility: hidden; }
+.cal .rdp-today { background: var(--c-inverse); color: var(--c-on-inverse); }
+.cal .rdp-selected { background: var(--c-accent); color: var(--c-on-accent); }
+.cal .rdp-day_button:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -5px; }
+.cal .rdp-today .rdp-day_button:focus-visible { outline-color: var(--sea-white); }
+.cal .rdp-selected .rdp-day_button:focus-visible { outline-color: var(--sea-ink); }
+.cal__dots { display: flex; gap: 4px; }
+.cal__dots i { width: 8px; height: 8px; background: var(--c-accent); }
+.cal .rdp-today .cal__dots i { background: var(--sea-white); } /* nada de rojo sobre negro */
+.cal .rdp-selected .cal__dots i { background: var(--sea-ink); }

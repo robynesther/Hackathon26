@@ -1,0 +1,76 @@
+---
+import Base from '~/layouts/Base.astro';
+import EventsBrowser from '~/components/events/EventsBrowser';
+import Icon from '~/components/ui/Icon.astro';
+import { evCopy } from '~/components/events/copy';
+import { parseFilters, parseView } from '~/components/events/filters';
+import { getRepo } from '~/lib/repo';
+
+const repo = getRepo();
+const [universities, clubs, events] = await Promise.all([
+  repo.listUniversities(),
+  repo.listClubs(),
+  repo.listEvents({ includeCancelled: true }),
+]);
+
+// Con SSR los filtros de la URL se aplican aquí (funciona sin JS). En salida
+// estática la página se genera sin URL: la isla los aplica al hidratar.
+const sp = Astro.isPrerendered ? new URLSearchParams() : Astro.url.searchParams;
+const initialFilters = parseFilters(sp);
+const now = new Date();
+const clubIdBySlug = Object.fromEntries(clubs.map((c) => [c.slug, c.id]));
+// La isla recibe todos los eventos y filtra ella (también al pintarse en el
+// servidor). Un club que no existe en la URL se ignora.
+if (initialFilters.club && !clubIdBySlug[initialFilters.club]) delete initialFilters.club;
+
+const feed = new URL('/eventos.ics', Astro.site);
+const webcal = `webcal://${feed.host}${feed.pathname}`;
+const gcal = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  itemListElement: events
+    .filter((e) => e.status === 'published')
+    .map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`/eventos/${e.slug}`, Astro.site).toString(), name: e.title })),
+};
+---
+<Base title={evCopy.h1} description="Charlas, talleres, pitch nights y quedadas de los clubs de emprendimiento de SEA en UC3M, UPM, UPV, UCJC y Comillas." jsonLd={jsonLd}>
+  <link slot="head" rel="alternate" type="text/calendar" title="Eventos SEA" href="/eventos.ics" />
+  <section class="sec--tight" aria-labelledby="ev-h1">
+    <div class="col grid">
+      <div class="blk blk--ink snap evp-head" style="--x:1/10;--y:1/4;--x12:1/9;--y12:1/4">
+        <h1 id="ev-h1" class="evp-h1">{evCopy.h1}</h1>
+        <p class="lead evp-lead">{evCopy.lead}</p>
+      </div>
+
+      <EventsBrowser
+        client:load
+        events={events}
+        universities={universities.map(({ id, short, name }) => ({ id, short, name }))}
+        clubs={clubs.map(({ id, slug, name, universityId }) => ({ id, slug, name, universityId }))}
+        initialFilters={initialFilters}
+        initialView={parseView(sp)}
+        now={now.toISOString()}
+      />
+
+      <aside class="blk snap evp-sub" style="--x:11/17;--y:2/4;--x12:9/13;--y12:1/4" aria-labelledby="ev-sub">
+        <h2 id="ev-sub" class="h4">{evCopy.subH}</h2>
+        <p class="small">{evCopy.subText}</p>
+        <ul role="list" class="evp-sub__links">
+          <li><a class="link-arrow" href={webcal}><Icon name="cal" /> {evCopy.subApple}</a></li>
+          <li><a class="link-arrow" href={gcal} target="_blank" rel="noopener noreferrer"><Icon name="cal" /> {evCopy.subGoogle}</a></li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .evp-head { justify-content: flex-end; }
+  .evp-h1 { font: 600 clamp(48px, 7vw, 112px) / .9 var(--font-mono); letter-spacing: -.03em; }
+  .evp-lead { color: var(--c-on-inverse-muted); }
+  .evp-sub { gap: var(--s-3); }
+  .evp-sub__links { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .evp-sub__links .link-arrow { min-height: 40px; }
+</style>
