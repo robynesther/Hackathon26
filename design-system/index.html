@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema de diseño · Hackathon AWS x SEA</title>
+<meta name="description" content="Tokens, retícula y componentes de la web del Hackathon AWS x SEA: un póster sobre una retícula de 80 px, en rojo SEA, tinta y blanco.">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<script src="sea.js" defer></script>
+<style>
+  /* Solo para esta página de documentación */
+  .swatch { padding: 0; gap: 0; }
+  .swatch__chip { height: calc(2 * var(--u)); box-shadow: inset 0 -1px 0 var(--c-line); }
+  .swatch--sm .swatch__chip { height: var(--u); }
+  .swatch__chip--grid {
+    background-color: var(--c-bg);
+    background-image: linear-gradient(var(--c-grid) 1px, transparent 1px), linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  .swatch__info { display: flex; flex-direction: column; gap: 2px; padding: var(--s-3) var(--s-5) var(--s-4); }
+  .swatch__top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+  .swatch__info code { font-size: 13px; color: var(--c-fg-muted); }
+  .copy {
+    font: 500 13px / 1 var(--font-mono); color: var(--c-fg);
+    background: none; border: 0; padding: 14px 0 14px 12px; min-height: 44px; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 4px;
+  }
+  .copy:hover { text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+
+  .pairs { width: 100%; border-collapse: collapse; font: var(--t-small); }
+  .pairs th { text-align: left; font: 700 13px / 1.3 var(--font-mono); padding: 0 var(--s-3) var(--s-3) 0; }
+  .pairs td { padding: var(--s-3) var(--s-3) var(--s-3) 0; box-shadow: inset 0 1px 0 var(--c-line); vertical-align: middle; }
+  .pairs td:nth-child(3) { font: 700 15px var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .aa { display: grid; place-items: center; width: 44px; height: 44px; font: 700 18px / 1 var(--font-mono); outline: 1px solid var(--c-line); outline-offset: -1px; }
+  .no { text-decoration: line-through; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+
+  .scale { list-style: none; margin: 0; padding: 0; }
+  .scale li { display: grid; grid-template-columns: 1fr; gap: var(--s-2); padding: var(--s-4) 0; box-shadow: inset 0 1px 0 var(--c-line); }
+  .scale li:first-child { box-shadow: none; padding-top: 0; }
+  .scale .spec { font: 500 13px / 1.4 var(--font-mono); color: var(--c-fg-muted); }
+  .scale .spec b { color: var(--c-fg); }
+  @media (min-width: 560px) { .scale li { grid-template-columns: 11em 1fr; align-items: baseline; gap: var(--s-5); } }
+  .fam { display: flex; flex-direction: column; gap: var(--s-2); }
+  .fam + .fam { padding-top: var(--s-6); box-shadow: inset 0 1px 0 var(--c-line); }
+  .fam__aa { font-size: clamp(72px, 7vw, 112px); line-height: 1; }
+  .fam__set { font-size: 15px; line-height: 1.5; color: var(--c-fg-muted); overflow-wrap: anywhere; }
+
+  .space { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-3); }
+  .space li { display: grid; grid-template-columns: 5.5em 1fr 3.5em; gap: var(--s-3); align-items: center; font: 500 13px / 1.3 var(--font-mono); }
+  .space i { display: block; height: 12px; width: var(--w); background: var(--c-accent); }
+  .space b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .states { display: flex; flex-wrap: wrap; gap: var(--s-6) var(--s-6); align-items: flex-end; }
+  .state { display: flex; flex-direction: column; gap: var(--s-3); align-items: flex-start; }
+  .state > span:last-child { font: 500 13px / 1.3 var(--font-mono); color: var(--c-fg-muted); }
+  .blk--ink .state > span:last-child { color: var(--c-on-inverse-muted); }
+  .blk--red .state > span:last-child { color: var(--c-on-accent); }
+  .subhead { font: 700 14px / 1.3 var(--font-mono); margin-top: var(--s-3); }
+  .subhead:first-child { margin-top: 0; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s-4); align-items: center; }
+
+  details.code { margin-top: var(--s-3); }
+  details.code summary {
+    display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; cursor: pointer;
+    font: 700 14px / 1 var(--font-mono); list-style: none;
+  }
+  details.code summary::-webkit-details-marker { display: none; }
+  details.code summary::before { content: ""; width: 10px; height: 10px; background: var(--c-accent); transition: transform var(--dur) var(--ease-out); }
+  details.code[open] summary::before { transform: rotate(45deg); }
+  .blk--ink details.code summary::before { background: var(--sea-white); }
+  details.code pre {
+    margin: var(--s-2) 0 0; padding: var(--s-5); max-height: 22em; overflow: auto;
+    background: var(--sea-ink); color: var(--sea-white); font-size: 13px; line-height: 1.55;
+    white-space: pre; tab-size: 2; outline: 1px solid var(--sea-ink);
+  }
+  .blk--ink details.code pre { background: var(--sea-white); color: var(--sea-ink); }
+
+  .form { display: grid; grid-template-columns: 1fr; gap: var(--s-5); }
+  @media (min-width: 560px) { .form { grid-template-columns: 1fr 1fr; } .form .full { grid-column: 1 / -1; } }
+  .form__status { font: 500 14px / 1.4 var(--font-mono); min-height: 1.4em; }
+
+  .rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-4); }
+  .rules li { display: flex; flex-direction: column; gap: 2px; padding-top: var(--s-4); box-shadow: inset 0 1px 0 var(--c-line); }
+  .blk--ink .rules li { box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+  .rules li:first-child { padding-top: 0; box-shadow: none; }
+  .rules b { font: 700 16px / 1.35 var(--font-mono); }
+
+  .hero-title { gap: var(--s-2); }
+  .mega-band { padding-block: var(--s-6); overflow: hidden; }
+  .mega-band .mega { white-space: nowrap; }
+  .chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+</svg>
+
+<header class="nav">
+  <div class="col nav__in">
+    <a class="nav__brand" href="#main">Hackathon AWS x SEA<span class="nav__sub"> · Sistema de diseño</span></a>
+    <nav class="nav__links" aria-label="Secciones">
+      <a href="#color">Color</a>
+      <a href="#tipografia">Tipografía</a>
+      <a href="#botones">Componentes</a>
+      <a href="#modulos">Patrones</a>
+      <a class="btn btn--red btn--sm" href="https://db1470yzxtmai.cloudfront.net/reto.html">Ver la web →</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+<main id="main">
+
+  <!-- Portada: la composición del reto (título negro, cita roja, bloque principal) -->
+  <section class="sec--tight" aria-labelledby="t-hero">
+    <div class="col grid">
+      <div class="blk blk--ink blk--center hero-title snap" style="--x:5/13; --y:1/4; --x12:3/11">
+        <h1 id="t-hero">Sistema de diseño del Hackathon AWS x SEA</h1>
+      </div>
+      <div class="blk blk--red blk--middle snap" style="--x:2/6; --y:4/7; --x12:1/5">
+        <p class="quote">Un póster sobre una retícula.</p>
+        <p>Bloques rectos, un solo rojo y casillas de 80&nbsp;px.</p>
+      </div>
+      <div class="blk blk--middle snap" style="--x:6/16; --y:4/9; --x12:5/13">
+        <p class="tag">v1.0 · diciembre 2026 · un solo tema claro</p>
+        <h2>Todo mide casillas enteras</h2>
+        <p>Tres archivos para cualquier página de la web: <code>tokens.css</code> con los valores, <code>components.css</code> con las piezas y <code>sea.js</code>, que redondea cada bloque a casillas de la retícula.</p>
+        <div class="facts">
+          <div><h3 class="h4">Retícula de 80&nbsp;px</h3><p class="small">64 en tablet y 48 en móvil.</p></div>
+          <div><h3 class="h4">Dos familias Noto</h3><p class="small">Mono para hablar, Sans para leer.</p></div>
+          <div><h3 class="h4">Un solo acento</h3><p class="small">Rojo SEA, siempre con tinta encima.</p></div>
+          <div><h3 class="h4">Esquinas rectas</h3><p class="small">Solo los números de módulo son círculos.</p></div>
+        </div>
+        <div class="ctas">
+          <a class="btn btn--red" href="#botones">Ver componentes →</a>
+          <button class="btn btn--ink" type="button" data-copy-file="tokens.css">Copiar tokens.css</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Color -->
+  <section class="sec" id="color" aria-labelledby="t-color">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-color">Color: tinta, papel y rojo SEA</h2>
+        <p class="lead">El rojo marca lo que se pulsa y lo que importa. Todo lo demás es tinta sobre blanco.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk swatch snap" style="--x:1/5; --x12:1/4">
+        <div class="swatch__chip" style="background:var(--sea-red)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Rojo SEA</h3><button class="copy" type="button" data-copy="#FF462E">#FF462E</button></div>
+          <code>--c-accent</code>
+          <p class="small">Botón principal, etiquetas, cifras grandes, iconos.</p>
+        </div>
+      </div>
+      <div class="blk swatch snap" style="--x:5/9; --x12:4/7">
+        <div class="swatch__chip" style="background:var(--sea-ink)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Tinta</h3><button class="copy" type="button" data-copy="#141414">#141414</button></div>
+          <code>--c-fg · --c-inverse</code>
+          <p class="small">Texto, bloques negros, bordes de controles.</p>
+        </div>
+      </div>
+      <div class="blk swatch snap" style="--x:9/13; --x12:7/10">
+        <div class="swatch__chip" style="background:var(--sea-white)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Papel</h3><button class="copy" type="button" data-copy="#FFFFFF">#FFFFFF</button></div>
+          <code>--c-bg</code>
+          <p class="small">Fondo de la página y de los bloques.</p>
+        </div>
+      </div>
+      <div class="blk swatch snap" style="--x:13/17; --x12:10/13">
+        <div class="swatch__chip swatch__chip--grid"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Retícula</h3><button class="copy" type="button" data-copy="#E4E4E7">#E4E4E7</button></div>
+          <code>--c-grid</code>
+          <p class="small">Solo las líneas del fondo.</p>
+        </div>
+      </div>
+      <div class="blk swatch snap swatch--sm" style="--x:1/5; --x12:1/4">
+        <div class="swatch__chip" style="background:var(--sea-graphite)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Grafito</h3><button class="copy" type="button" data-copy="#3A3A3F">#3A3A3F</button></div>
+          <code>--c-fg-muted</code>
+        </div>
+      </div>
+      <div class="blk swatch snap swatch--sm" style="--x:5/9; --x12:4/7">
+        <div class="swatch__chip" style="background:var(--c-line)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Filete</h3><button class="copy" type="button" data-copy="rgba(20,20,20,.35)">35&nbsp;%</button></div>
+          <code>--c-line</code>
+        </div>
+      </div>
+      <div class="blk swatch snap swatch--sm" style="--x:9/13; --x12:7/10">
+        <div class="swatch__chip" style="background:var(--sea-stone)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Piedra</h3><button class="copy" type="button" data-copy="#8A8A90">#8A8A90</button></div>
+          <code>--sea-stone · datos</code>
+        </div>
+      </div>
+      <div class="blk swatch snap swatch--sm" style="--x:13/17; --x12:10/13">
+        <div class="swatch__chip" style="background:var(--sea-mist)"></div>
+        <div class="swatch__info">
+          <div class="swatch__top"><h3 class="h4">Niebla</h3><button class="copy" type="button" data-copy="#CFCFD4">#CFCFD4</button></div>
+          <code>--sea-mist · datos</code>
+        </div>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/11; --x12:1/9">
+        <h3>Qué va encima de qué</h3>
+        <table class="pairs">
+          <thead><tr><th scope="col"><span class="vh">Muestra</span></th><th scope="col">Combinación</th><th scope="col">Contraste</th><th scope="col">Uso</th></tr></thead>
+          <tbody>
+            <tr><td><span class="aa" style="background:#fff;color:#141414">Aa</span></td><td>Tinta sobre papel</td><td>18,4:1</td><td>Todo</td></tr>
+            <tr><td><span class="aa" style="background:#141414;color:#fff">Aa</span></td><td>Papel sobre tinta</td><td>18,4:1</td><td>Todo</td></tr>
+            <tr><td><span class="aa" style="background:#FF462E;color:#141414">Aa</span></td><td>Tinta sobre rojo</td><td>5,4:1</td><td>Todo: botones, etiquetas, bloques rojos</td></tr>
+            <tr><td><span class="aa" style="background:#fff;color:#3A3A3F">Aa</span></td><td>Grafito sobre papel</td><td>11,3:1</td><td>Texto secundario</td></tr>
+            <tr><td><span class="aa" style="background:#fff;color:#FF462E">Aa</span></td><td>Rojo sobre papel</td><td>3,4:1</td><td>Solo a 24&nbsp;px o más (cifras, sellos) e iconos</td></tr>
+            <tr><td><span class="aa" style="background:#FF462E;color:#fff">Aa</span></td><td class="no">Papel sobre rojo</td><td>3,4:1</td><td>Nunca</td></tr>
+            <tr><td><span class="aa" style="background:#141414;color:#FF462E">Aa</span></td><td class="no">Rojo sobre tinta</td><td>5,4:1</td><td>Nunca, por decisión de marca</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="blk blk--red blk--middle snap" style="--x:11/17; --x12:9/13">
+        <p class="quote">Nada de rojo sobre negro.</p>
+        <p>Dentro de un bloque negro, las cifras, etiquetas e iconos pasan a blanco. El rojo vive sobre papel, o es el propio bloque.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tipografía -->
+  <section class="sec" id="tipografia" aria-labelledby="t-type">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-type">Tipografía: Noto Sans Mono habla, Noto Sans lee</h2>
+        <p class="lead">Las dos familias de AWS. Titulares, cifras, botones y navegación van en mono; los párrafos, en sans.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk mega-band snap" style="--x:1/17">
+        <p class="mega">Como SEA<span style="color:var(--c-accent)">.</span></p>
+      </div>
+      <div class="blk snap" style="--x:1/6; --x12:1/5">
+        <div class="fam">
+          <p class="fam__aa mono">Aa</p>
+          <h3>Noto Sans Mono</h3>
+          <p class="small">400 · 500 · 600 · 700. La voz: titulares, cifras, botones, etiquetas.</p>
+          <p class="fam__set mono">ABCDEFGHIJKLMNÑ 0123456789 · $ % → ¿?</p>
+        </div>
+        <div class="fam">
+          <p class="fam__aa" style="font-family:var(--font-sans)">Aa</p>
+          <h3>Noto Sans</h3>
+          <p class="small">400 · 500 · 600 · 700. La lectura: párrafos, listas, ayudas.</p>
+          <p class="fam__set">ABCDEFGHIJKLMNÑ 0123456789 áéíóú</p>
+        </div>
+      </div>
+      <div class="blk snap" style="--x:6/17; --x12:5/13">
+        <ul class="scale">
+          <li><p class="spec"><b>Display</b><br>30–56 px · 500 · mono</p><p style="font:var(--t-display);letter-spacing:-.01em">La plataforma digital de SEA</p></li>
+          <li><p class="spec"><b>Título</b><br>24–34 px · 500 · mono</p><p style="font:var(--t-h2)">Elige un módulo y móntalo en AWS</p></li>
+          <li><p class="spec"><b>Cita</b><br>22–34 px · 700 · mono</p><p style="font:var(--t-quote)">Red Bull gratis.</p></li>
+          <li><p class="spec"><b>Subtítulo</b><br>22 px · 500 · mono</p><p style="font:var(--t-h3)">Solo o en pareja</p></li>
+          <li><p class="spec"><b>Rótulo</b><br>18 px · 700 · mono</p><p style="font:var(--t-h4)">Miembros y roles</p></li>
+          <li><p class="spec"><b>Entradilla</b><br>18 px · 400 · sans</p><p style="font:var(--t-lead)">Una tarde para montar en AWS las primeras piezas de la plataforma de SEA.</p></li>
+          <li><p class="spec"><b>Cuerpo</b><br>16 px · 400 · sans</p><p>SEA necesita su propia plataforma. En el hackathon construyes una de sus piezas, de principio a fin.</p></li>
+          <li><p class="spec"><b>Pequeño</b><br>15 px · 400 · sans</p><p class="small">Acceso a AWS Builder Center y 100&nbsp;$ en créditos para la consola.</p></li>
+          <li><p class="spec"><b>Interfaz</b><br>15 px · 700 · mono</p><p style="font:var(--t-ui)">Inicio · El reto · Panel →</p></li>
+          <li><p class="spec"><b>Etiqueta</b><br>12 px · 700 · mono · +6 %</p><p><span class="tag">UC3M · Puerta de Toledo · aula 0.A.07</span></p></li>
+          <li><p class="spec"><b>Cifra</b><br>40 px · 700 · mono · tabular</p><p class="num">39</p></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Retícula -->
+  <section class="sec" id="reticula" aria-labelledby="t-grid">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-grid">Retícula y espacio</h2>
+        <p class="lead">La cuadrícula del fondo es la regla. Los bordes de cada bloque caen sobre sus líneas.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/8; --x12:1/7">
+        <h3>Casillas por pantalla</h3>
+        <ul class="perks">
+          <li><span><b>Escritorio, desde 1328&nbsp;px:</b> casilla de 80&nbsp;px, columna de 16 (1280&nbsp;px).</span></li>
+          <li><span><b>Escritorio estrecho, 1072–1327&nbsp;px:</b> casilla de 64&nbsp;px, columna de 16.</span></li>
+          <li><span><b>Tablet, 816–1071&nbsp;px:</b> casilla de 64&nbsp;px, columna de 12.</span></li>
+          <li><span><b>Móvil:</b> casilla de 48&nbsp;px, columna fluida con 16&nbsp;px de margen; los bloques se apilan con una casilla de hueco.</span></li>
+          <li><span>Entre secciones, dos casillas de aire; nunca más.</span></li>
+          <li><span>Los bloques vecinos se tocan y comparten filete.</span></li>
+        </ul>
+      </div>
+      <div class="blk snap" style="--x:8/17; --x12:7/13">
+        <h3>Espacio dentro de un bloque</h3>
+        <ul class="space">
+          <li><span>--s-1</span><i style="--w:4px"></i><b>4</b></li>
+          <li><span>--s-2</span><i style="--w:8px"></i><b>8</b></li>
+          <li><span>--s-3</span><i style="--w:12px"></i><b>12</b></li>
+          <li><span>--s-4</span><i style="--w:16px"></i><b>16</b></li>
+          <li><span>--s-5</span><i style="--w:20px"></i><b>20</b></li>
+          <li><span>--s-6</span><i style="--w:24px"></i><b>24</b></li>
+          <li><span>--s-7</span><i style="--w:32px"></i><b>32</b></li>
+          <li><span>--s-8</span><i style="--w:40px"></i><b>40</b></li>
+          <li><span>--pad</span><i style="--w:var(--pad)"></i><b>20–56</b></li>
+        </ul>
+        <p class="small muted">Fuera de los bloques no hay espacio libre: se mide en casillas (<code>--u</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Botones -->
+  <section class="sec" id="botones" aria-labelledby="t-btn">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-btn">Botones</h2>
+        <p class="lead">Al pasar el ratón el botón se despega 5&nbsp;px y deja una sombra dura; al pulsarlo vuelve a la pared.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/10; --y:1/3; --x12:1/8" id="demo-btn">
+        <p class="subhead">Variantes</p>
+        <div class="row">
+          <a class="btn btn--red" href="#formulario">Apúntate →</a>
+          <a class="btn btn--ink" href="#modulos">Ver el reto →</a>
+          <a class="btn btn--red btn--sm" href="#main">Panel →</a>
+        </div>
+        <p class="subhead">Estados</p>
+        <div class="states">
+          <div class="state"><button class="btn btn--red" type="button">Apúntate</button><span>Normal</span></div>
+          <div class="state"><button class="btn btn--red is-hover" type="button" tabindex="-1">Apúntate</button><span>Encima / foco</span></div>
+          <div class="state"><button class="btn btn--red is-active" type="button" tabindex="-1">Apúntate</button><span>Pulsado</span></div>
+          <div class="state"><button class="btn btn--red" type="button" disabled>Plazas agotadas</button><span>Desactivado</span></div>
+          <div class="state"><button class="btn btn--red" type="button" aria-busy="true">Enviando</button><span>Enviando</span></div>
+        </div>
+        <details class="code" data-for="demo-btn-src"><summary>Ver código</summary><pre><code></code></pre></details>
+        <template id="demo-btn-src"><a class="btn btn--red" href="/app/#registro">Apúntate →</a>
+<a class="btn btn--ink" href="/reto.html">Ver el reto →</a>
+<a class="btn btn--red btn--sm" href="/app/">Panel →</a>
+<button class="btn btn--red" type="button" disabled>Plazas agotadas</button>
+<button class="btn btn--red" type="submit" aria-busy="true">Enviando</button></template>
+      </div>
+      <div class="blk blk--ink snap" style="--x:10/17; --y:1/2; --x12:8/13">
+        <p class="subhead">Sobre tinta</p>
+        <div class="states">
+          <div class="state"><a class="btn btn--red" href="#formulario">Apúntate →</a><span>Normal</span></div>
+          <div class="state"><span class="btn btn--red is-hover" aria-hidden="true">Apúntate →</span><span>Encima: sombra blanca</span></div>
+        </div>
+      </div>
+      <div class="blk blk--red snap" style="--x:10/17; --y:2/3; --x12:8/13">
+        <p class="subhead">Sobre rojo</p>
+        <div class="states">
+          <div class="state"><a class="btn btn--ink" href="#modulos">Ver el reto →</a><span>Normal</span></div>
+          <div class="state"><span class="btn btn--ink is-hover" aria-hidden="true">Ver el reto →</span><span>Encima: sombra blanca</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Etiquetas, datos y listas -->
+  <section class="sec" id="etiquetas" aria-labelledby="t-tags">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-tags">Etiquetas, datos y listas</h2>
+        <p class="lead">Una etiqueta lleva datos: lugar, condición, fecha. Nunca el nombre de la sección.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/9; --x12:1/7" id="demo-meta">
+        <p class="subhead">Etiquetas</p>
+        <div class="row">
+          <span class="tag">Una tarde · sin experiencia previa</span>
+          <span class="tag tag--ink">Equipos de 2</span>
+          <span class="tag tag--pending">Hora por confirmar</span>
+        </div>
+        <p class="subhead">Datos del evento</p>
+        <div class="meta">
+          <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Viernes 4 dic 2026</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>18:00</span>
+          <span><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><a href="https://www.uc3m.es/" rel="noopener">UC3M Puerta de Toledo, aula 0.A.07</a></span>
+        </div>
+        <p class="subhead">Enlaces y resaltado</p>
+        <p>¿Quieres programar con IA? Puedes usar <a href="https://kiro.dev" rel="noopener">Kiro</a>, el IDE con IA de AWS. Inscríbete <mark>antes del viernes</mark>.</p>
+        <details class="code" data-for="demo-meta-src"><summary>Ver código</summary><pre><code></code></pre></details>
+        <template id="demo-meta-src"><p class="tag">Una tarde · sin experiencia previa</p>
+<p class="tag tag--ink">Equipos de 2</p>
+<p class="tag tag--pending">Hora por confirmar</p>
+
+<div class="meta">
+  <span><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>Viernes 4 dic 2026</span>
+  <span><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>18:00</span>
+</div>
+
+<p>Inscríbete <mark>antes del viernes</mark>.</p></template>
+      </div>
+      <div class="blk snap" style="--x:9/17; --x12:7/13">
+        <p class="subhead">Lista con cuadrado rojo</p>
+        <ul class="perks">
+          <li><span><b>100&nbsp;$</b> en créditos de AWS</span></li>
+          <li><span>Acceso a <b>AWS Builder Center</b></span></li>
+          <li><span><b>Red Bull</b> gratis</span></li>
+          <li><span>Sin experiencia previa</span></li>
+        </ul>
+        <p class="subhead">Hechos en pareja</p>
+        <div class="facts">
+          <div><h3 class="h4">Solo o en pareja</h3><p class="small">Equipos de 2 personas como máximo.</p></div>
+          <div><h3 class="h4">Builder Center + 100&nbsp;$</h3><p class="small">Créditos para la consola de AWS.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bloques -->
+  <section class="sec" id="bloques" aria-labelledby="t-blk">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-blk">Bloques: papel, tinta y rojo</h2>
+        <p class="lead">El contenedor de todo. Un filete fino por dentro, esquinas rectas, nunca un bloque dentro de otro.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/6; --x12:1/5">
+        <h3>Papel</h3>
+        <p class="grow">El bloque por defecto: texto, listas y formularios. Filete de tinta al 35&nbsp;%.</p>
+        <p><a href="#formulario">Ir al formulario</a></p>
+      </div>
+      <div class="blk blk--ink snap" style="--x:6/12; --x12:5/9">
+        <h3>¿Qué es SEA?</h3>
+        <p class="muted grow">SEA (Spanish Entrepreneurship Association) une a los clubs de emprendimiento universitario de Madrid.</p>
+        <p class="small">Para títulos y para dar peso. Texto secundario en blanco al 78&nbsp;%.</p>
+      </div>
+      <div class="blk blk--red snap" style="--x:12/17; --x12:9/13">
+        <p class="quote">Red Bull gratis.</p>
+        <p class="grow">"El combustible corre de nuestra cuenta."</p>
+        <p class="small">Uno por pantalla: la cita, la llamada o el aviso.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Formularios -->
+  <section class="sec" id="formulario" aria-labelledby="t-form">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-form">Formularios</h2>
+        <p class="lead">Bordes de tinta de 2&nbsp;px, la etiqueta siempre visible y el error debajo de su campo.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <form class="blk snap" style="--x:1/10; --x12:1/8" id="demo-form" novalidate>
+        <h3>Inscripción</h3>
+        <div class="form">
+          <div class="field">
+            <label class="field__label" for="f-name">Nombre</label>
+            <input class="input" id="f-name" name="name" autocomplete="name" required aria-describedby="f-name-e">
+            <p class="field__error" id="f-name-e">Escribe tu nombre.</p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-mail">Correo de la universidad</label>
+            <input class="input" id="f-mail" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-mail-h f-mail-e">
+            <p class="field__hint" id="f-mail-h">Te llega ahí la confirmación.</p>
+            <p class="field__error" id="f-mail-e">Escribe un correo con @, por ejemplo nombre@alumnos.uc3m.es.</p>
+          </div>
+          <div class="field full">
+            <label class="field__label" for="f-uni">Universidad</label>
+            <select class="select" id="f-uni" name="uni" required aria-describedby="f-uni-e">
+              <option value="">Elige tu universidad</option>
+              <option>UC3M</option><option>UPM</option><option>ICADE</option><option>UCJC</option><option>UCM</option><option>Universidad Europea de Madrid</option><option>CUNEF</option><option>Otra</option>
+            </select>
+            <p class="field__error" id="f-uni-e">Elige una universidad (o «Otra»).</p>
+          </div>
+          <label class="check full">
+            <input type="checkbox" name="pair">
+            <span class="check__box" aria-hidden="true"></span>
+            <span class="check__text"><b>Voy en pareja</b><span class="small muted">Podrás añadir a tu compañero desde el panel.</span></span>
+          </label>
+        </div>
+        <div class="ctas">
+          <button class="btn btn--red" type="submit">Apuntarme →</button>
+        </div>
+        <p class="form__status" role="status" aria-live="polite"></p>
+      </form>
+      <div class="blk snap" style="--x:10/17; --x12:8/13">
+        <h3>Estados de un campo</h3>
+        <div class="field">
+          <label class="field__label" for="s-1">Normal</label>
+          <input class="input" id="s-1" placeholder="nombre@alumnos.uc3m.es">
+        </div>
+        <div class="field is-invalid">
+          <label class="field__label" for="s-2">Con error</label>
+          <input class="input" id="s-2" value="nombre.uc3m.es" aria-invalid="true" aria-describedby="s-2-e">
+          <p class="field__error" id="s-2-e">Falta la @.</p>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s-3">Desactivado</label>
+          <input class="input" id="s-3" value="Equipo cerrado" disabled>
+        </div>
+        <label class="check">
+          <input type="checkbox" checked>
+          <span class="check__box" aria-hidden="true"></span>
+          <span class="check__text"><b>Marcada</b></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Módulos -->
+  <section class="sec" id="modulos" aria-labelledby="t-mods">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-mods">Seis módulos, elige uno</h2>
+        <p class="lead">La pieza propia del sistema: seis círculos sobre la retícula. Pasa el ratón, enfoca o toca un número para abrir su módulo.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="trk" style="--x:1/17" role="group" aria-labelledby="t-mods">
+        <ol class="trk__row" aria-label="Módulos">
+          <li><button type="button" class="trk__b" data-i="0" aria-controls="trk-p" aria-label="Módulo 1: Web pública">1</button></li>
+          <li><button type="button" class="trk__b" data-i="1" aria-controls="trk-p" aria-label="Módulo 2: Solicitudes">2</button></li>
+          <li><button type="button" class="trk__b" data-i="2" aria-controls="trk-p" aria-label="Módulo 3: Miembros y roles">3</button></li>
+          <li><button type="button" class="trk__b" data-i="3" aria-controls="trk-p" aria-label="Módulo 4: Calendario compartido">4</button></li>
+          <li><button type="button" class="trk__b" data-i="4" aria-controls="trk-p" aria-label="Módulo 5: Panel de cuotas">5</button></li>
+          <li><button type="button" class="trk__b" data-i="5" aria-controls="trk-p" aria-label="Módulo 6: Comunicación entre clubs">6</button></li>
+        </ol>
+        <div class="blk trk__panel snap" id="trk-p" aria-live="polite">
+          <p class="trk__hint">Pasa el ratón (o toca) un número para ver cada módulo.</p>
+          <div class="trk__d" data-i="0"><p class="num">1</p><div><h3>Web pública</h3><p class="small">La cara de SEA: clubs, eventos y cómo unirse.</p></div></div>
+          <div class="trk__d" data-i="1"><p class="num">2</p><div><h3>Solicitudes</h3><p class="small">Formulario y flujo para que los nuevos miembros apliquen.</p></div></div>
+          <div class="trk__d" data-i="2"><p class="num">3</p><div><h3>Miembros y roles</h3><p class="small">Base de datos de miembros por club, con roles y permisos.</p></div></div>
+          <div class="trk__d" data-i="3"><p class="num">4</p><div><h3>Calendario compartido</h3><p class="small">Los eventos de todos los clubs en un mismo sitio.</p></div></div>
+          <div class="trk__d" data-i="4"><p class="num">5</p><div><h3>Panel de cuotas</h3><p class="small">Seguimiento de cuotas y pagos de los miembros.</p></div></div>
+          <div class="trk__d" data-i="5"><p class="num">6</p><div><h3>Comunicación entre clubs</h3><p class="small">Avisos y canales entre los clubs.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Datos en directo -->
+  <section class="sec" id="directo" aria-labelledby="t-live">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-live">Cifras en directo</h2>
+        <p class="lead">Números en mono tabular para que no bailen al cambiar. Una sola serie en rojo; el resto, en grises de datos.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk blk--middle snap" style="--x:1/9; --x12:1/7">
+        <h3>Falta para el hackathon</h3>
+        <p class="clock" data-until="2026-12-04T18:00:00+01:00">¡Ya ha empezado!</p>
+        <p class="small muted">Viernes 4 de diciembre · 18:00 · UC3M Puerta de Toledo, aula 0.A.07</p>
+      </div>
+      <div class="kpis snap" style="--x:9/17; --x12:7/13">
+        <div><p class="stat">39</p><p class="small">inscritos</p></div>
+        <div><p class="stat">+2</p><p class="small">hoy</p></div>
+        <div><p class="stat">13</p><p class="small">equipos</p></div>
+        <div><p class="stat">23</p><p class="small">personas en equipo</p></div>
+      </div>
+      <div class="blk snap" style="--x:1/9; --x12:1/7">
+        <h3 class="h4">Por universidad</h3>
+        <ul class="bars">
+          <li><span>UC3M</span><i style="width:64%"></i><b>64&nbsp;%</b></li>
+          <li><span>CUNEF</span><i style="width:13%"></i><b>13&nbsp;%</b></li>
+          <li><span>UPM</span><i style="width:8%"></i><b>8&nbsp;%</b></li>
+          <li><span>ICADE</span><i style="width:8%"></i><b>8&nbsp;%</b></li>
+          <li><span>Otra</span><i style="width:5%"></i><b>5&nbsp;%</b></li>
+          <li><span>UCJC</span><i style="width:3%"></i><b>3&nbsp;%</b></li>
+        </ul>
+      </div>
+      <div class="blk chart snap" style="--x:9/17; --x12:7/13">
+        <div class="chart-head"><h3 class="h4">Inscripciones por día</h3><span class="tag tag--pending">Datos de ejemplo</span></div>
+        <svg viewBox="0 0 400 180" role="img" aria-label="Inscripciones acumuladas del 24 de noviembre al 4 de diciembre, de 0 a 39 (datos de ejemplo)">
+          <g class="chart__grid"><line x1="28" y1="10" x2="400" y2="10"/><line x1="28" y1="80" x2="400" y2="80"/><line x1="28" y1="150" x2="400" y2="150"/></g>
+          <g class="chart__ax"><text x="0" y="14">40</text><text x="0" y="84">20</text><text x="6" y="154">0</text><text x="28" y="174">24/11</text><text x="362" y="174">04/12</text></g>
+          <path class="chart__area" d="M28 150 L65 142 L102 118 L139 111 L176 108 L213 108 L250 94 L287 86 L324 84 L361 52 L398 13.5 L398 150 Z"/>
+          <path class="chart__line" d="M28 150 L65 142 L102 118 L139 111 L176 108 L213 108 L250 94 L287 86 L324 84 L361 52 L398 13.5"/>
+          <circle class="chart__dot" cx="398" cy="13.5" r="4"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Entrada -->
+  <section class="sec" id="entrada" aria-labelledby="t-ticket">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-ticket">La entrada: lo que hacer antes del viernes</h2>
+        <p class="lead">Una checklist con forma de entrada. Recuerda lo marcado en este navegador.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="ticket" style="--x:2/16; --x12:1/13" data-store="sea-ds-ticket">
+        <div class="blk snap">
+          <h3>Antes del viernes</h3>
+          <ul class="ticket__list">
+            <li>
+              <label class="check"><input type="checkbox" data-k="registro"><span class="check__box" aria-hidden="true"></span><span class="check__text"><b>Apúntate</b><span class="small muted">Solo o en pareja.</span></span></label>
+              <a class="btn btn--red btn--sm" href="#formulario">Apúntate →</a>
+            </li>
+            <li>
+              <label class="check"><input type="checkbox" data-k="modulo"><span class="check__box" aria-hidden="true"></span><span class="check__text"><b>Elige tu módulo</b><span class="small muted">Uno de los seis del reto.</span></span></label>
+              <a class="btn btn--ink btn--sm" href="#modulos">Ver módulos →</a>
+            </li>
+            <li>
+              <label class="check"><input type="checkbox" data-k="builder"><span class="check__box" aria-hidden="true"></span><span class="check__text"><b>Entra en AWS Builder Center</b><span class="small muted">Ahí llegan los 100&nbsp;$ de créditos.</span></span></label>
+              <a class="btn btn--ink btn--sm" href="https://builder.aws.com" rel="noopener">Abrir →</a>
+            </li>
+          </ul>
+        </div>
+        <div class="blk ticket__stub snap">
+          <p class="stamp"><span data-done>0</span>/3</p>
+          <p class="ticket__when">Vie 4 dic · 18:00</p>
+          <p class="small">Aula 0.A.07</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reglas -->
+  <section class="sec" id="reglas" aria-labelledby="t-rules">
+    <div class="col grid">
+      <div class="blk snap" style="--x:1/11; --x12:1/10">
+        <h2 id="t-rules">Reglas de uso</h2>
+        <p class="lead">Lo que mantiene la web reconocible cuando crece.</p>
+      </div>
+    </div>
+    <div class="col grid" style="margin-top: var(--u)">
+      <div class="blk snap" style="--x:1/9; --x12:1/7">
+        <h3>Sí</h3>
+        <ul class="rules">
+          <li><b>Mide en casillas.</b><span class="small">Cada bloque ocupa casillas enteras; usa <code>.snap</code> y deja que <code>sea.js</code> redondee.</span></li>
+          <li><b>Un rojo por pantalla que mande.</b><span class="small">Un botón rojo, o un bloque rojo, no los dos compitiendo.</span></li>
+          <li><b>Dato primero.</b><span class="small">Fecha, lugar, qué construyes y qué te llevas, antes que cualquier adjetivo.</span></li>
+          <li><b>Mono para hablar, Sans para leer.</b><span class="small">Un párrafo largo nunca va en mono.</span></li>
+        </ul>
+      </div>
+      <div class="blk blk--ink snap" style="--x:9/17; --x12:7/13">
+        <h3>No</h3>
+        <ul class="rules">
+          <li><b>Rojo sobre negro.</b><span class="small muted">Dentro de un bloque negro, todo es blanco.</span></li>
+          <li><b>Esquinas redondeadas o sombras difusas.</b><span class="small muted">La única sombra es la dura del botón al pasar el ratón.</span></li>
+          <li><b>Rótulos encima del titular.</b><span class="small muted">El titular se presenta solo; los datos van en una etiqueta.</span></li>
+          <li><b>Bloques dentro de bloques.</b><span class="small muted">Si hace falta separar, se parte el bloque en dos que se tocan.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+  <footer class="sec" aria-label="Pie">
+    <div class="col foot">
+      <div class="blk blk--red blk--band snap"><p class="mono" style="font-size:15px">AWS Student Builder Group at UC3M x SEA</p></div>
+      <nav class="blk blk--ink blk--band snap foot__links" aria-label="Enlaces del pie">
+        <a href="https://db1470yzxtmai.cloudfront.net/">Inicio</a>
+        <a href="https://db1470yzxtmai.cloudfront.net/reto.html">El reto</a>
+        <a href="https://builder.aws.com" rel="noopener">AWS Builder Center</a>
+        <a href="https://kiro.dev" rel="noopener">Kiro</a>
+      </nav>
+      <div class="blk blk--band snap"><p class="small">Sistema de diseño v1.0 del Hackathon AWS x SEA, organizado por estudiantes del AWS Student Builder Group at UC3M y SEA. © 2026</p></div>
+    </div>
+  </footer>
+</div>
+
+<script>
+  // Código de ejemplo: cada <details data-for> enseña su <template>.
+  document.querySelectorAll('details.code[data-for]').forEach((d) => {
+    const t = document.getElementById(d.dataset.for);
+    if (t) d.querySelector('code').textContent = t.innerHTML.trim();
+  });
+
+  // Copiar un color.
+  document.querySelectorAll('.copy[data-copy]').forEach((b) => {
+    const label = b.textContent;
+    b.setAttribute('aria-label', `Copiar ${b.dataset.copy}`);
+    b.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copiado'; }
+      catch (e) { b.textContent = 'Sin permiso'; }
+      setTimeout(() => { b.textContent = label; }, 1400);
+    });
+  });
+
+  // Copiar un archivo del sistema (tokens.css) al portapapeles.
+  document.querySelectorAll('[data-copy-file]').forEach((b) => {
+    const label = b.textContent;
+    b.addEventListener('click', async () => {
+      try {
+        const txt = await fetch(b.dataset.copyFile).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); });
+        await navigator.clipboard.writeText(txt);
+        b.textContent = 'Copiado';
+      } catch (e) { b.textContent = 'No se pudo copiar'; }
+      setTimeout(() => { b.textContent = label; }, 1600);
+    });
+  });
+
+  // Formulario de muestra: valida cada campo y no envía nada.
+  const form = document.getElementById('demo-form');
+  const status = form.querySelector('.form__status');
+  const check = (el) => {
+    const ok = el.checkValidity() && (el.type !== 'email' || /.+@.+\..+/.test(el.value));
+    el.closest('.field').classList.toggle('is-invalid', !ok);
+    el.setAttribute('aria-invalid', String(!ok));
+    return ok;
+  };
+  form.querySelectorAll('[required]').forEach((el) => {
+    el.addEventListener('blur', () => { if (el.value) check(el); });
+    el.addEventListener('input', () => { if (el.closest('.field').classList.contains('is-invalid')) check(el); });
+  });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = [...form.querySelectorAll('[required]')].filter((el) => !check(el));
+    if (bad.length) { bad[0].focus(); status.textContent = `Revisa ${bad.length === 1 ? 'el campo marcado' : `los ${bad.length} campos marcados`}.`; }
+    else { status.textContent = 'Todo correcto. En la web real, aquí se enviaría la inscripción.'; }
+    window.seaLayout && window.seaLayout();
+  });
+</script>
+</body>
+</html>
