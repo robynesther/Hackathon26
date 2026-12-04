@@ -1,0 +1,184 @@
+---
+/**
+ * La portada: las universidades SON el póster. Cada sigla llena su casilla
+ * (tamaño calculado con unidades de contenedor: Noto Sans Mono mide 0,6 em
+ * por carácter) y al pasar el ratón o enfocarla cambia, como un cartel de
+ * persiana, al club y su próximo evento. El bloque rojo lleva el titular.
+ */
+import type { Club, SeaEvent, University } from '~/lib/domain/types';
+import { dayNum, monthShort } from '~/lib/dates';
+import { home, cta } from '~/i18n/es';
+import Icon from '~/components/ui/Icon.astro';
+
+interface Props {
+  universities: University[];
+  clubs: Club[];
+  nextByUni: Record<string, SeaEvent | undefined>;
+  next?: SeaEvent;
+  nextUni?: University;
+}
+const { universities, clubs, nextByUni, next, nextUni } = Astro.props;
+
+// Colocación en la retícula: [x16, y16, x12, y12, tono, orden diagonal]
+const place: Record<string, { x: string; y: string; x12: string; y12: string; tone: 'paper' | 'ink'; d: number }> = {
+  uc3m: { x: '1/6', y: '1/4', x12: '1/5', y12: '1/3', tone: 'paper', d: 0 },
+  upm: { x: '6/10', y: '1/4', x12: '5/9', y12: '1/3', tone: 'ink', d: 1 },
+  upv: { x: '10/14', y: '1/4', x12: '9/13', y12: '1/3', tone: 'paper', d: 2 },
+  ucjc: { x: '1/5', y: '4/9', x12: '9/13', y12: '3/5', tone: 'ink', d: 3 },
+  comillas: { x: '13/17', y: '4/7', x12: '9/13', y12: '5/7', tone: 'paper', d: 5 },
+};
+const fallback = (i: number) => ({ x: 'auto', y: 'auto', x12: 'auto', y12: 'auto', tone: (i % 2 ? 'ink' : 'paper') as 'paper' | 'ink', d: i });
+
+const clubOf = (u: University) => clubs.find((c) => c.universityId === u.id);
+const cities = new Set(universities.map((u) => u.city)).size;
+const nUnis = universities.length;
+const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] ?? String(n);
+---
+<ul class="col grid wall" aria-label={home.wallLabel}>
+  {universities.map((u, i) => {
+    const p = place[u.id] ?? fallback(i);
+    const c = clubOf(u);
+    const ev = nextByUni[u.id];
+    const href = c ? `/clubs/${c.slug}` : '/clubs';
+    return (
+      <li
+        class:list={['wall__cell', p.tone === 'ink' && 'is-ink']}
+        style={`--x:${p.x};--y:${p.y};--x12:${p.x12};--y12:${p.y12};--n:${u.short.length};--d:${p.d}`}
+        data-press
+      >
+        <a class="wall__link" href={href}>
+          <span class="wall__face">
+            <span class="wall__sig" data-wipe>{u.short}</span>
+            <span class="wall__city">{u.city}</span>
+          </span>
+          <span class="wall__back">
+            <b>{c?.name ?? u.name}</b>
+            {ev ? (
+              <span>Próximo: {dayNum(ev.startsAt, ev.timeZone)} {monthShort(ev.startsAt, ev.timeZone).toLowerCase()} · {ev.title}</span>
+            ) : (
+              <span>{u.name}</span>
+            )}
+            <span class="wall__go">Ver club <Icon name="arrow" /></span>
+          </span>
+        </a>
+      </li>
+    );
+  })}
+
+  <li class="blk blk--middle wall__info" style="--x:14/17;--y:1/4;--x12:1/9;--y12:8/9;--d:3" data-press>
+    <p class="wall__count"><b>{nUnis}</b> universidades<br /><b>{cities}</b> {cities === 1 ? 'ciudad' : 'ciudades'}</p>
+    <p class="small muted wall__hint">{home.wallHint}.</p>
+  </li>
+
+  <li class="blk blk--red wall__hero" style="--x:5/13;--y:4/9;--x12:1/9;--y12:3/8;--d:4" data-press>
+    <h1 class="wall__h1" data-wipe>{home.h1}</h1>
+    <p class="wall__lead">{home.lead}</p>
+    {next && (
+      <p class="tag tag--ink wall__next">
+        Próximo: {dayNum(next.startsAt, next.timeZone)} {monthShort(next.startsAt, next.timeZone)} · {next.title}{nextUni ? ` · ${nextUni.short}` : ''}
+      </p>
+    )}
+    <div class="ctas">
+      <a class="btn btn--ink" href="/unirme">{cta.join} <Icon name="arrow" /></a>
+      <a class="link-arrow wall__sec" href="/eventos">{cta.events} <Icon name="arrow" /></a>
+    </div>
+  </li>
+
+  <li class="wall__yours" style="--x:13/17;--y:7/9;--x12:9/13;--y12:7/9;--d:6" data-press>
+    <a class="wall__link" href="/unirme?club=1">
+      <span class="wall__face">
+        <span class="wall__plus">{home.yours}</span>
+        <span class="small">{home.yoursText}</span>
+      </span>
+    </a>
+  </li>
+</ul>
+<p class="vh">SEA reúne clubs de {word(nUnis)} universidades en {word(cities)} {cities === 1 ? 'ciudad' : 'ciudades'}.</p>
+
+<style>
+  /* --- Retícula del muro --------------------------------------------- */
+  .wall { list-style: none; margin: 0; padding: 0; }
+  @media (max-width: 815px) {
+    /* En móvil: dos siglas por fila, tocándose; el bloque rojo a lo ancho. */
+    .wall { grid-template-columns: 1fr 1fr; row-gap: 0; }
+    .wall > * { min-height: calc(2 * var(--u)); }
+    .wall__hero { grid-column: 1 / -1; order: 2; }
+    .wall__cell:nth-child(n + 3) { order: 3; }
+    .wall__info { grid-column: 1 / -1; order: 6; min-height: var(--u); }
+    .wall__yours { order: 5; }
+  }
+
+  /* --- Casilla con sigla --------------------------------------------- */
+  .wall__cell, .wall__yours {
+    position: relative;
+    container-type: inline-size;
+    background: var(--c-bg); color: var(--c-fg);
+    outline: var(--rule) solid var(--c-line); outline-offset: calc(-1 * var(--rule));
+    min-width: 0;
+  }
+  .wall__cell.is-ink { background: var(--c-inverse); color: var(--c-on-inverse); outline-color: var(--c-inverse); }
+  .wall__link {
+    --p: clamp(12px, 6cqi, 24px);
+    position: absolute; inset: 0;
+    display: block; overflow: hidden;
+    text-decoration: none; color: inherit;
+  }
+  .wall__link:focus-visible { outline: 3px solid var(--c-focus); outline-offset: -3px; }
+  .is-ink .wall__link:focus-visible { outline-color: var(--sea-white); }
+
+  .wall__face, .wall__back {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; padding: var(--p);
+    transition: transform var(--dur-slow) var(--ease-out);
+  }
+  .wall__face { justify-content: space-between; }
+  .wall__sig {
+    order: 2;
+    font: 600 calc((100cqi - 2 * var(--p)) / (var(--n) * .6)) / .78 var(--font-mono);
+    letter-spacing: 0;
+    margin-bottom: -.06em; /* el póster se corta por el borde de la casilla */
+    white-space: nowrap;
+  }
+  .wall__city { order: 1; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
+  .wall__back {
+    justify-content: flex-end; gap: var(--s-2);
+    transform: translateY(101%);
+    background: inherit;
+  }
+  .wall__back b { font: 700 clamp(16px, 7cqi, 22px) / 1.2 var(--font-mono); }
+  .wall__back > span { font: var(--t-small); }
+  .wall__go { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--t-ui) !important; margin-top: var(--s-2); }
+  .wall__cell:not(.is-ink) .wall__go .icon { color: var(--c-accent); }
+
+  @media (hover: hover) {
+    .wall__cell:hover .wall__face, .wall__link:focus-visible .wall__face { transform: translateY(-101%); }
+    .wall__cell:hover .wall__back, .wall__link:focus-visible .wall__back { transform: none; }
+  }
+  .wall__cell:focus-within .wall__face { transform: translateY(-101%); }
+  .wall__cell:focus-within .wall__back { transform: none; }
+
+  /* --- La tuya: casilla pendiente, a rayas ---------------------------- */
+  .wall__yours { outline: 2px dashed var(--c-fg); outline-offset: -2px; }
+  .wall__yours .wall__face { justify-content: flex-end; gap: var(--s-2); }
+  .wall__plus { font: 600 clamp(22px, 13cqi, 44px) / 1 var(--font-mono); }
+  .wall__yours:hover .wall__plus { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 3px; text-underline-offset: 6px; }
+  .wall__yours .small { max-width: 26ch; }
+
+  /* --- Info --------------------------------------------------------- */
+  .wall__count { font: 500 18px / 1.35 var(--font-mono); }
+  .wall__count b { font: 700 34px / 1 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+  /* --- Bloque rojo: el titular --------------------------------------- */
+  .wall__hero { container-type: inline-size; justify-content: center; gap: var(--s-4); }
+  .wall__h1 {
+    font: 600 clamp(40px, calc((100cqi - 2 * var(--pad)) / 6), 132px) / .9 var(--font-mono);
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  .wall__lead { font: var(--t-lead); max-width: 36em; }
+  .wall__next { align-self: flex-start; white-space: normal; }
+  .wall__sec { min-height: 44px; }
+  @media (max-width: 815px) {
+    .wall__hero { padding-block: var(--s-8); }
+  }
+</style>

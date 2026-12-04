@@ -1,0 +1,40 @@
+---
+/** Tarjeta de club: monograma con la sigla de la universidad y el nombre. */
+import type { Club, University } from '~/lib/domain/types';
+import Icon from '~/components/ui/Icon.astro';
+import SampleTag from '~/components/ui/SampleTag.astro';
+
+interface Props {
+  club: Club;
+  university?: University;
+  style?: string;
+  class?: string;
+  [key: `data-${string}`]: unknown;
+}
+const { club: c, university: u, style, class: cls, ...rest } = Astro.props;
+---
+<article class:list={['blk blk--link snap clc', cls]} style={style} {...rest}>
+  <div class="clc__top">
+    <span class="clc__mono" aria-hidden="true" style={`view-transition-name:club-${c.slug}-mono`}>{u?.short ?? '·'}</span>
+    <SampleTag show={!!c.sample} />
+  </div>
+  <h3 class="clc__name"><a class="stretch" href={`/clubs/${c.slug}`}>{c.name}</a></h3>
+  {u && <p class="small clc__uni">{u.name} · {u.city}</p>}
+  <p class="clamp-2">{c.tagline}</p>
+  <div class="clc__foot">
+    <span class="link-arrow" aria-hidden="true">Ver club <Icon name="arrow" /></span>
+  </div>
+</article>
+
+<style>
+  .clc { gap: var(--s-3); }
+  .clc__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
+  .clc__mono {
+    display: inline-grid; place-items: center; min-width: var(--u); height: var(--u); padding: 0 10px;
+    background: var(--c-inverse); color: var(--c-on-inverse);
+    font: 700 clamp(15px, calc(var(--u) * .26), 20px) / 1 var(--font-mono); letter-spacing: .02em;
+  }
+  .clc__name { font: var(--t-h3); letter-spacing: var(--track-tight); }
+  .clc__uni { color: var(--c-fg-muted); margin-top: calc(-1 * var(--s-2)); }
+  .clc__foot { margin-top: auto; padding-top: var(--s-2); }
+</style>

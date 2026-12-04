@@ -1,0 +1,42 @@
+/* =========================================================================
+   SEA web · movimiento.
+   Un solo gesto en todo el sitio: el póster se despega y se pega a la pared
+   (traslación de 5 px + sombra dura), igual que el hover del botón.
+   El contenido es visible por defecto: sin JS o con movimiento reducido
+   todo está ya en su sitio.
+   ========================================================================= */
+
+/* 1. Pegar el póster: entrada de la portada, una vez al cargar.
+   Cada pieza lleva --d (orden diagonal x+y) en el HTML. */
+@keyframes poster-press {
+  0% { transform: translate(-10px, -10px); box-shadow: 10px 10px 0 var(--sea-ink); }
+  70% { transform: translate(1px, 1px); box-shadow: 0 0 0 var(--sea-ink); }
+  100% { transform: none; box-shadow: none; }
+}
+.js [data-press] {
+  animation: poster-press 520ms var(--ease-out) both;
+  animation-delay: calc(var(--d, 0) * 55ms + 80ms);
+}
+/* El texto del cartel entra un poco después, con barrido (clip-path). */
+@keyframes ink-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.js [data-wipe] { animation: ink-wipe 700ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 55ms + 260ms); }
+
+/* 2. Revelar al entrar en pantalla: solo para las piezas que lo piden
+   (un momento por sección como mucho, nunca cada tarjeta). */
+.js [data-reveal]:not(.is-in) { transform: translate(-6px, -6px); box-shadow: 6px 6px 0 var(--sea-ink); }
+.js [data-reveal] { transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out); transition-delay: calc(var(--d, 0) * 50ms); }
+
+/* 3. Transiciones entre páginas (MPA, nativas del navegador). */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 180ms var(--ease-out) both vt-out; }
+::view-transition-new(root) { animation: 320ms var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: translateY(-8px); } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(12px); } }
+::view-transition-group(*) { animation-duration: 380ms; animation-timing-function: var(--ease-out); }
+.nav { view-transition-name: nav; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-press], .js [data-wipe] { animation: none; }
+  .js [data-reveal]:not(.is-in) { transform: none; box-shadow: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

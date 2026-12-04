@@ -1,0 +1,126 @@
+/* =========================================================================
+   SEA web · piezas de la web que el design system aún no trae.
+   Solo usa roles y tokens de @ds/tokens.css. Si algo de aquí sirve a más
+   webs de SEA, se propone para design-system/ y se borra de aquí.
+   ========================================================================= */
+
+/* --- Superficies del navegador ----------------------------------------- */
+html { scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 12px; height: 12px; }
+::-webkit-scrollbar-track { background: var(--sea-grid); }
+::-webkit-scrollbar-thumb { background: var(--sea-ink); border: 3px solid var(--sea-grid); }
+input, select, textarea, button { font: inherit; color: inherit; }
+:lang(es) { hyphenate-character: "-"; }
+
+/* --- Marca ------------------------------------------------------------- */
+.brand { display: inline-flex; align-items: center; gap: var(--s-3); }
+.brand__mark {
+  display: inline-grid; place-items: center;
+  height: 32px; padding: 0 8px;
+  background: var(--c-accent); color: var(--c-on-accent);
+  font: 700 16px / 1 var(--font-mono); letter-spacing: .02em;
+}
+
+/* --- Navegación: botón de menú (solo móvil) ----------------------------- */
+.menu-btn {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 44px; padding: 0 var(--s-3);
+  background: transparent; border: var(--rule-strong) solid var(--c-line-strong);
+  font: var(--t-ui); cursor: pointer;
+  transition: box-shadow var(--dur-fast) var(--ease-out);
+}
+.menu-btn:hover { box-shadow: 3px 3px 0 var(--sea-grid); }
+.menu-btn--inv { border-color: var(--sea-white); color: var(--sea-white); }
+.menu-btn--inv:hover { box-shadow: 3px 3px 0 var(--sea-white); }
+.nav__links { gap: var(--s-4); }
+@media (min-width: 816px) {
+  .menu-btn:not(.menu-btn--inv) { display: none; }
+  .nav__links { gap: var(--s-6); }
+}
+@media (max-width: 420px) {
+  .nav .btn--sm { padding-inline: 14px; }
+  .menu-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .menu-btn { width: 44px; justify-content: center; padding: 0; }
+}
+
+.menu {
+  width: 100%; max-width: none; height: 100dvh; max-height: none;
+  margin: 0; padding: 0 var(--gutter) var(--s-7); border: 0;
+  background: var(--c-inverse); color: var(--c-on-inverse);
+  flex-direction: column; gap: var(--s-7);
+}
+.menu[open] { display: flex; }
+.menu::backdrop { background: var(--sea-ink); }
+.menu__top { display: flex; align-items: center; justify-content: space-between; height: var(--u); }
+.menu__top .brand__mark { background: var(--sea-white); color: var(--sea-ink); }
+.menu__links { display: flex; flex-direction: column; flex: 1; }
+.menu__links a {
+  font: 600 clamp(36px, 11vw, 56px) / 1.15 var(--font-mono); letter-spacing: -.02em;
+  text-decoration: none; padding-block: var(--s-3);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .25);
+}
+.menu__links a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 8px; }
+.menu :focus-visible { outline-color: var(--sea-white); }
+.menu[open] .menu__links a { animation: menu-in var(--dur-slow) var(--ease-out) both; }
+.menu[open] .menu__links a:nth-child(2) { animation-delay: 40ms; }
+.menu[open] .menu__links a:nth-child(3) { animation-delay: 80ms; }
+.menu[open] .menu__links a:nth-child(4) { animation-delay: 120ms; }
+@keyframes menu-in { from { transform: translateX(-24px); opacity: 0; } }
+
+/* --- Pie ---------------------------------------------------------------- */
+.foot__motto { font: var(--t-quote); }
+
+/* --- Bloque que se pulsa entero (tarjeta) ------------------------------- */
+/* El enlace principal cubre el bloque; el bloque entero se levanta como un
+   botón: el póster se despega de la pared. */
+.blk--link { cursor: pointer; transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
+.blk--link:hover, .blk--link:focus-within {
+  transform: translate(calc(-1 * var(--lift)), calc(-1 * var(--lift)));
+  box-shadow: var(--lift) var(--lift) 0 var(--sea-ink);
+  z-index: 2;
+}
+.blk--link.blk--ink:hover, .blk--link.blk--ink:focus-within { box-shadow: var(--lift) var(--lift) 0 var(--sea-red); }
+.blk--link:active { transform: none; box-shadow: none; transition-duration: 0s; }
+.blk--link .stretch { text-decoration: none; }
+.blk--link .stretch::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+.blk--link .stretch:focus-visible { outline: none; }
+.blk--link:has(.stretch:focus-visible) { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.blk--link :is(a, button):not(.stretch) { position: relative; z-index: 2; }
+@media (hover: none) { .blk--link:hover { transform: none; box-shadow: none; } }
+
+/* --- Caja de fecha: día grande, mes en etiqueta ------------------------- */
+.datebox {
+  display: inline-grid; place-items: center; align-content: center;
+  width: var(--u); height: var(--u); flex: 0 0 auto;
+  background: var(--c-inverse); color: var(--c-on-inverse);
+  font-variant-numeric: tabular-nums;
+}
+.datebox b { font: 700 clamp(20px, calc(var(--u) * .38), 30px) / 1 var(--font-mono); }
+.datebox span { font: var(--t-label); letter-spacing: var(--track-label); }
+.blk--ink .datebox { background: var(--sea-white); color: var(--sea-ink); }
+
+/* --- Chips de filtro --------------------------------------------------- */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 40px; padding: 0 14px;
+  border: var(--rule-strong) solid var(--c-line-strong); background: var(--c-bg);
+  font: 700 14px / 1 var(--font-mono); cursor: pointer; text-decoration: none;
+  transition: background var(--dur) var(--ease-out), color var(--dur) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.chip:hover { box-shadow: 3px 3px 0 var(--sea-grid); }
+.chip[aria-pressed="true"], .chip[aria-current], .chip[aria-checked="true"] { background: var(--c-inverse); color: var(--c-on-inverse); }
+
+/* --- Utilidades ---------------------------------------------------------- */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3); }
+.row--between { justify-content: space-between; }
+.stack { display: flex; flex-direction: column; gap: var(--s-3); }
+.h4 { font: var(--t-h4); }
+.link-arrow { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--t-ui); text-decoration: none; }
+.link-arrow .icon { transition: transform var(--dur-fast) var(--ease-out); }
+.link-arrow:hover .icon { transform: translateX(4px); }
+.link-arrow:hover { text-decoration: underline; text-decoration-color: var(--c-accent); text-decoration-thickness: 2px; }
+.clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* Encabezado de sección: un bloque blanco con h2 + entradilla */
+.sec-head h2 { max-width: 18ch; }

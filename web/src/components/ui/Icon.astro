@@ -1,0 +1,8 @@
+---
+export type IconName =
+  | 'cal' | 'clock' | 'pin' | 'users' | 'arrow' | 'menu' | 'x' | 'insta'
+  | 'mail' | 'link' | 'plus' | 'filter' | 'share' | 'check';
+interface Props { name: IconName; class?: string; label?: string }
+const { name, class: cls, label } = Astro.props;
+---
+<svg class:list={['icon', cls]} aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label}><use href={`#i-${name}`} /></svg>

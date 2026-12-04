@@ -1,0 +1,67 @@
+---
+import '@fontsource/noto-sans/400.css';
+import '@fontsource/noto-sans/500.css';
+import '@fontsource/noto-sans/700.css';
+import '@fontsource/noto-sans-mono/500.css';
+import '@fontsource/noto-sans-mono/600.css';
+import '@fontsource/noto-sans-mono/700.css';
+import '@ds/tokens.css';
+import '@ds/components.css';
+import '~/styles/site.css';
+import '~/styles/motion.css';
+import Nav from '~/components/site/Nav.astro';
+import Footer from '~/components/site/Footer.astro';
+import Icons from '~/components/ui/Icons.astro';
+import { site } from '~/i18n/es';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** JSON-LD de la página (Event, Organization…). */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description = site.description, jsonLd, noindex } = Astro.props;
+const fullTitle = title ? `${title} · SEA` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const og = new URL('/og.png', Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#FFFFFF" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:site_name" content="SEA" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Saltar al contenido</a>
+    <Icons />
+    <Nav />
+    <div class="page">
+      <main id="main">
+        <slot />
+      </main>
+      <Footer />
+    </div>
+    <script>
+      import '@ds/sea.js';
+      import '~/scripts/motion';
+    </script>
+  </body>
+</html>

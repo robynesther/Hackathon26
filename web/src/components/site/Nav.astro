@@ -1,0 +1,47 @@
+---
+import { nav, cta, site } from '~/i18n/es';
+import Icon from '~/components/ui/Icon.astro';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (path === href || path.startsWith(href + '/') ? 'page' : undefined);
+---
+<header class="nav">
+  <div class="col nav__in">
+    <a class="nav__brand brand" href="/" aria-label="SEA, inicio">
+      <span class="brand__mark" aria-hidden="true">SEA</span><span class="nav__sub"> · {site.fullName}</span>
+    </a>
+    <nav class="nav__links" aria-label="Principal">
+      {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+      <a href="/entrar" class="nav__enter" aria-current={current('/entrar')}>{cta.enter}</a>
+      <a class="btn btn--red btn--sm" href="/unirme">{cta.join}</a>
+      <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
+        <Icon name="menu" /><span>{cta.menu}</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<dialog id="menu" class="menu" aria-label="Menú">
+  <div class="menu__top">
+    <span class="brand__mark">SEA</span>
+    <button class="menu-btn menu-btn--inv" type="button" data-menu-close>
+      <Icon name="x" /><span>{cta.close}</span>
+    </button>
+  </div>
+  <nav class="menu__links" aria-label="Menú principal">
+    <a href="/" aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
+    {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
+    <a href="/entrar" aria-current={current('/entrar')}>{cta.enter}</a>
+  </nav>
+  <a class="btn btn--red btn--block" href="/unirme">{cta.join} <Icon name="arrow" /></a>
+</dialog>
+
+<script>
+  const d = document.getElementById('menu') as HTMLDialogElement | null;
+  const open = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  open?.addEventListener('click', () => { d?.showModal(); open.setAttribute('aria-expanded', 'true'); });
+  d?.querySelector('[data-menu-close]')?.addEventListener('click', () => d.close());
+  d?.addEventListener('close', () => open?.setAttribute('aria-expanded', 'false'));
+  d?.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  open?.setAttribute('aria-expanded', 'false');
+</script>

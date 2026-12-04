@@ -1,0 +1,21 @@
+---
+import { nav, site, cta } from '~/i18n/es';
+const year = new Date().getFullYear();
+---
+<footer class="sec" aria-label="Pie">
+  <div class="col foot">
+    <div class="blk blk--ink blk--band snap foot__close">
+      <p class="foot__motto">{site.close}</p>
+    </div>
+    <nav class="blk blk--band snap foot__links" aria-label="Enlaces del pie">
+      <a href="/">Inicio</a>
+      {nav.map((l) => <a href={l.href}>{l.label}</a>)}
+      <a href="/unirme">{cta.join}</a>
+      <a href="/unirme?club=1">{cta.registerClub}</a>
+      <a href="/privacidad">Privacidad</a>
+    </nav>
+    <div class="blk blk--band snap">
+      <p class="small">{site.name} · {site.fullName}. Hecho por estudiantes de cinco universidades. © {year}</p>
+    </div>
+  </div>
+</footer>

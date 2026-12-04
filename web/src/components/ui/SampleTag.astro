@@ -1,0 +1,6 @@
+---
+import { labels } from '~/i18n/es';
+interface Props { show?: boolean }
+const { show = true } = Astro.props;
+---
+{show && <span class="tag tag--pending" title={labels.sampleTitle}>{labels.sample}</span>}
