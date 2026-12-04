@@ -60,9 +60,21 @@ const og = new URL('/og.png', Astro.site);
       <Footer />
     </div>
     <script>
-      import '@ds/sea.js';
       import '~/scripts/motion';
       import '~/lib/auth/global'; // window.seaAuth en todas las páginas (Amplify se carga bajo demanda)
+
+      // sea.js escribe min-height en línea en cada .snap. Si lo hace antes de que
+      // React hidrate una isla, React avisa de que su HTML no coincide con el del
+      // servidor. Por eso espera a que las islas que se hidratan al cargar acaben
+      // (Astro quita [ssr] y lanza astro:hydrate), con un tope de 2 s.
+      const pending = [...document.querySelectorAll('astro-island[ssr]:is([client="load"], [client="idle"])')];
+      Promise.all(
+        pending.map((el) => new Promise((done) => {
+          el.addEventListener('astro:hydrate', done, { once: true });
+          setTimeout(done, 2000);
+        })),
+        // @ts-ignore sea.js es un script sin exports: se importa solo por su efecto
+      ).then(() => import('@ds/sea.js'));
     </script>
   </body>
 </html>
