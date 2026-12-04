@@ -167,13 +167,20 @@ export default function ClubDirectory({ clubs, universities, firstRow }: Props) 
           value={uni}
           onChange={setUni}
         />
-        <ChipGroup
-          id="cdir-area"
-          label="Área"
-          options={areas.map((a) => ({ value: a, label: a }))}
-          value={area}
-          onChange={setArea}
-        />
+        {/* Hay muchas áreas: en chips no caben en una fila, así que van en un desplegable. */}
+        <div className="cdir-group cdir-group--select">
+          <label className="cdir-group__l" htmlFor="cdir-area">
+            Área
+          </label>
+          <select id="cdir-area" className="select cdir-select" value={area ?? ''} onChange={(e) => setArea(e.target.value || null)}>
+            <option value="">Todas</option>
+            {areas.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       <ul role="list" className="cdir-list" aria-label="Clubs">

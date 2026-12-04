@@ -165,49 +165,56 @@ export default function EventsBrowser({ events, universities, clubs, initialFilt
 
   const clubOptions = filters.uni && filters.uni !== 'sea' ? clubs.filter((c) => c.universityId === filters.uni) : clubs;
 
-  const radio = (name: 'uni' | 'tipo', value: string, label: ReactNode) => (
-    <label className="chip evx-chip" key={value || 'all'}>
-      <input
-        type="radio"
-        className="vh"
-        name={name}
-        value={value}
-        checked={(filters[name] ?? '') === value}
-        onChange={() => set({ [name]: value || undefined })}
-      />
-      {label}
+  const select = (name: 'uni' | 'tipo' | 'club', label: string, options: ReactNode, cls = '') => (
+    <label className={`field evx-field ${cls}`}>
+      <span className="field__label">{label}</span>
+      <select className="select" name={name} value={filters[name] ?? ''} onChange={(ev) => set({ [name]: ev.target.value || undefined })}>
+        {options}
+      </select>
     </label>
   );
 
   const form = (
     <form className="evx-form" method="get" action="/eventos" onSubmit={(ev) => ev.preventDefault()}>
-      <fieldset className="evx-fs">
-        <legend className="field__label">{evCopy.uni}</legend>
-        <div className="chips">
-          {radio('uni', '', evCopy.all)}
-          {universities.map((u) => radio('uni', u.id, u.short))}
-          {radio('uni', 'sea', 'SEA')}
-        </div>
-      </fieldset>
-      <fieldset className="evx-fs">
-        <legend className="field__label">{evCopy.type}</legend>
-        <div className="chips">
-          {radio('tipo', '', evCopy.allTypes)}
-          {EVENT_TYPES.map((t) => radio('tipo', t, EVENT_TYPE_LABEL[t]))}
-        </div>
-      </fieldset>
       <div className="evx-row">
-        <label className="field evx-club">
-          <span className="field__label">{evCopy.club}</span>
-          <select className="select" name="club" value={filters.club ?? ''} onChange={(ev) => set({ club: ev.target.value || undefined })}>
+        {select(
+          'uni',
+          evCopy.uni,
+          <>
+            <option value="">{evCopy.all}</option>
+            {universities.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.short}
+              </option>
+            ))}
+            <option value="sea">SEA</option>
+          </>,
+        )}
+        {select(
+          'tipo',
+          evCopy.type,
+          <>
+            <option value="">{evCopy.allTypes}</option>
+            {EVENT_TYPES.map((t) => (
+              <option key={t} value={t}>
+                {EVENT_TYPE_LABEL[t]}
+              </option>
+            ))}
+          </>,
+        )}
+        {select(
+          'club',
+          evCopy.club,
+          <>
             <option value="">{evCopy.anyClub}</option>
             {clubOptions.map((c) => (
               <option key={c.id} value={c.slug}>
                 {c.name}
               </option>
             ))}
-          </select>
-        </label>
+          </>,
+          'evx-club',
+        )}
         <label className="chip evx-chip evx-week">
           <input
             type="checkbox"

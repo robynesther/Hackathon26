@@ -59,6 +59,9 @@ html:not(.js) .cdir-filters { display: none; }
 .cdir-chips { display: flex; flex: 0 0 auto; gap: 10px; }
 .cdir-chips .chip { white-space: nowrap; padding: 0 16px; font-size: 15px; letter-spacing: .01em; }
 .cdir-group .chip:focus-visible { outline-offset: 0; }
+/* Área: desplegable en vez de chips. Sin scroll lateral (cortaría el foco). */
+.cdir-group--select { overflow: visible; padding-block: var(--s-2); }
+.cdir-select { flex: 0 1 auto; width: min(100%, 260px); min-width: 0; justify-self: start; }
 
 /* Escritorio: búsqueda a la izquierda (5 casillas), grupos a la derecha. */
 @media (min-width: 1072px) {

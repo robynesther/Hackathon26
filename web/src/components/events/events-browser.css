@@ -22,24 +22,13 @@
 .evx-spacer { flex: 1 1 0; }
 
 .evx-form { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-4); }
-.evx-fs { border: 0; margin: 0; padding: 0; min-width: 0; }
-.evx-fs legend { padding: 0; margin-bottom: var(--s-2); }
-.evx-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-4); }
-.evx-club { width: min(100%, 300px); }
+/* Universidad, tipo y club son desplegables: una sola fila en cuanto cabe. */
+.evx-row { display: flex; flex-wrap: wrap; align-items: flex-end; align-self: stretch; gap: var(--s-4); }
+.evx-field { width: min(100%, 180px); }
+.evx-club { width: min(100%, 280px); }
 
-/* Tablet y escritorio: cada grupo cabe en una fila, con la etiqueta a la
-   izquierda; así el bloque no se come media pantalla antes de los eventos.
-   (El formulario del <dialog> de móvil no es hijo directo y sigue apilado.) */
 @media (min-width: 816px) {
   .evx-filters { gap: var(--s-3); padding-block: var(--s-4); }
-  .evx-filters > .evx-form { gap: var(--s-3); align-items: stretch; }
-  .evx-filters > .evx-form .evx-fs { display: flex; align-items: baseline; gap: var(--s-4); }
-  .evx-filters > .evx-form .evx-fs legend { float: left; flex: 0 0 7rem; margin: 0; }
-  .evx-filters > .evx-form .evx-fs .chips { flex: 1 1 auto; min-width: 0; }
-  .evx-filters > .evx-form .evx-row { align-items: center; }
-  .evx-filters > .evx-form .evx-club { flex-direction: row; align-items: baseline; gap: var(--s-4); width: auto; }
-  .evx-filters > .evx-form .evx-club .field__label { flex: 0 0 7rem; }
-  .evx-filters > .evx-form .evx-club .select { width: 280px; }
 }
 /* Escritorio: el contador y Lista/Mes, en una columna a la derecha. */
 @media (min-width: 1072px) {
@@ -80,7 +69,8 @@
 .evx-dialog__top h2 { font: var(--t-h3); }
 .evx-dialog__body { flex: 1 1 auto; overflow: auto; padding: var(--s-6) var(--gutter); }
 .evx-dialog__body .evx-form { flex-direction: column; gap: var(--s-6); }
-.evx-dialog__body .evx-club { width: 100%; }
+.evx-dialog__body .evx-row { flex-direction: column; align-items: stretch; gap: var(--s-5); }
+.evx-dialog__body .evx-field { width: 100%; }
 .evx-dialog__foot {
   display: flex; flex-direction: column; align-items: center; gap: var(--s-2);
   padding: var(--s-4) var(--gutter) var(--s-5);
