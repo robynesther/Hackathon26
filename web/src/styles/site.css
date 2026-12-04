@@ -12,6 +12,18 @@ html { scrollbar-gutter: stable; }
 input, select, textarea, button { font: inherit; color: inherit; }
 :lang(es) { hyphenate-character: "-"; }
 
+/* --- Retícula e islas de React ----------------------------------------- */
+/* `.grid > *` (components.css) no alcanza al bloque raíz de una isla: en el
+   DOM cuelga de <astro-island> (display: contents) aunque en la caja sea
+   hijo de la retícula. Misma regla, otra ruta. :where() la deja sin
+   especificidad para que la colocación propia de una isla siga mandando. */
+@media (min-width: 816px) {
+  :where(.grid > astro-island > *) { grid-column: var(--x12, var(--x, 1 / -1)); grid-row: var(--y12, var(--y, auto)); min-width: 0; }
+}
+@media (min-width: 1072px) {
+  :where(.grid > astro-island > *) { grid-column: var(--x, 1 / -1); grid-row: var(--y, auto); }
+}
+
 /* --- Marca ------------------------------------------------------------- */
 .brand { display: inline-flex; align-items: center; gap: var(--s-3); }
 .brand__mark {
