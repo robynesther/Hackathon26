@@ -21,9 +21,9 @@ OWN-WORLD: Paper ground with visible 80/64/48 px grid; acronyms in Noto Sans Mon
 
 STORY: The visitor sees their own university in huge type, reads "Emprender no se hace solo.", learns each acronym hides a club and its next event, browses upcoming events and clubs, then joins (student) or registers a club.
 
-FIRST VIEWPORT: Desktop 16 cells: acronym cells UC3M / UPM / UPV / UCJC / COMILLAS fill rows 1-6 at 4-6 cells wide each; a red block (cols 7-14, rows 3-5) carries the h1 "Emprender no se hace solo.", one line of support and the primary "Únete a SEA" (ink button) plus "Ver eventos"; a "+ la tuya" cell closes the wall. Hover/focus/tap on an acronym flips its cell to show club name + next event. Phone: acronyms stack two per row, red block first after the first row.
+FIRST VIEWPORT: Desktop 16 cells: acronym cells UC3M / UPM / UPV / UCJC / COMILLAS / CUNEF fill rows 1-6 at 4-6 cells wide each; a red block (cols 7-14, rows 3-5) carries the rotating h1 ("Hazlo como SEA." / "Spanish Entrepreneurship Association" / "SEA", with a visible Pausar; the user supplied the "Hazlo como SEA" / "Sea como sea" slogans), the line "Emprender no se hace solo." moved into the support lead and the primary "Únete a SEA" (ink button) plus "Ver eventos"; a "+ la tuya" cell closes the wall. Acronyms run past the cell padding and the cell crops their foot. Hover on an acronym flips its cell (touch goes straight to the club) to show club name + next event. Phone: acronyms stack two per row, red block first after the first row.
 
-FORM: "Las siglas son el póster", position 5 on my ordered list of 7, dealt by the roll (indices 4-6) and locked by the user. seed: none (unavailable)
+FORM: "Las siglas son el póster", position 5 on my ordered list of 7, dealt by the roll (indices 4-6) and locked by the user. seed: seed:a8532e88e5641d84 (.impeccable/questions/roll.json)
 
 SIGNATURE INTERACTION + MOTION: "Pegar el póster": on load the acronym cells arrive lifted 5 px with their hard shadow and press onto the wall in a diagonal x+y stagger (40 ms), once. Acronym cell flip on hover/focus. Astro view transitions morph an event block into its detail page. Motion inside islands (filters reorder with layout animation). Everything rests under reduced motion.
 
