@@ -33,7 +33,7 @@ export const cta = {
 export const home = {
   h1: 'Hazlo como SEA.',
   /** Frases del titular de la portada, en orden. La primera es el h1 para lectores de pantalla y buscadores. */
-  h1Phrases: ['Hazlo como SEA.', 'Spanish Entrepreneurship Association', 'SEA'],
+  h1Phrases: ['Hazlo como SEA.', 'SEA'],
   lead: 'Emprender no se hace solo. SEA une a los clubs de emprendimiento de seis universidades: eventos, gente y proyectos entre campus.',
   wallLabel: 'Universidades de SEA',
   wallHint: 'Cada sigla lleva a su club',
