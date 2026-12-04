@@ -71,7 +71,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
   </li>
 
   <li class="blk blk--red snap wall__hero" style="--x:5/13;--y:4/10;--x12:1/9;--y12:3/10;--d:4" data-press>
-    <h1 class="wall__h1" data-wipe>{home.h1}</h1>
+    <h1 class="wall__h1" data-wipe style="--d:0">{home.h1}</h1>
     <p class="wall__lead">{home.lead}</p>
     {next && (
       <p class="tag tag--ink wall__next">
@@ -102,10 +102,10 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
   @media (max-width: 815px) {
     /* En móvil: dos siglas por fila, tocándose; el bloque rojo a lo ancho. */
     .wall { grid-template-columns: 1fr 1fr; row-gap: 0; }
-    .wall > * { min-height: calc(2 * var(--u)); }
+    .wall > * { min-height: calc(3 * var(--u)); }
     .wall__hero { grid-column: 1 / -1; order: 2; }
     .wall__cell:nth-child(n + 3) { order: 3; }
-    .wall__info { grid-column: 1 / -1; order: 6; min-height: var(--u); }
+    .wall__info { grid-column: 1 / -1; order: 6; min-height: calc(2 * var(--u)); }
     .wall__yours { order: 5; }
   }
 
@@ -145,7 +145,10 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     justify-content: flex-end; gap: var(--s-2);
     transform: translateY(101%);
     background: inherit;
+    overflow: hidden;
   }
+  /* En pantallas táctiles no hay vuelta: tocar la sigla lleva al club. */
+  @media (hover: none) { .wall__back { display: none; } }
   .wall__back b { font: 700 clamp(16px, 7cqi, 22px) / 1.2 var(--font-mono); }
   .wall__back > span { font: var(--t-small); }
   .wall__go { display: inline-flex; align-items: center; gap: var(--s-2); font: var(--t-ui) !important; margin-top: var(--s-2); }
@@ -155,8 +158,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     .wall__cell:hover .wall__face, .wall__link:focus-visible .wall__face { transform: translateY(-101%); }
     .wall__cell:hover .wall__back, .wall__link:focus-visible .wall__back { transform: none; }
   }
-  .wall__cell:focus-within .wall__face { transform: translateY(-101%); }
-  .wall__cell:focus-within .wall__back { transform: none; }
+
 
   /* --- La tuya: casilla pendiente, a rayas ---------------------------- */
   .wall__yours { outline: 2px dashed var(--c-fg); outline-offset: -2px; }

@@ -32,7 +32,7 @@ export const home = {
   h1: 'Hazlo como SEA.',
   lead: 'Emprender no se hace solo. SEA une a los clubs de emprendimiento de cinco universidades: eventos, gente y proyectos entre campus.',
   wallLabel: 'Universidades de SEA',
-  wallHint: 'Toca una sigla para ver su club',
+  wallHint: 'Cada sigla lleva a su club',
   yours: '+ la tuya',
   yoursText: '¿Tu universidad no está? Monta el club con nosotros.',
   eventsH2: 'Esta semana y las que vienen',
