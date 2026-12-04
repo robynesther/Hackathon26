@@ -411,7 +411,7 @@ export default function ProfileApp({ universities, clubs }: Props) {
           <div className="pstage" style={{ '--x': '7/12', '--y': '1/8', '--x12': '8/13', '--y12': '1/8' } as never}>
             <PlayerCard data={card} />
           </div>
-          <p className="blk blk--band pstage__hint" style={{ '--x': '7/12', '--y': '8/9', '--x12': '8/13', '--y12': '8/9' } as never}>
+          <p className="blk blk--band pstage__hint" style={{ '--x': '7/12', '--y': '8/11', '--x12': '8/13', '--y12': '8/9' } as never}>
             {t.card.hint}
           </p>
 

@@ -388,7 +388,7 @@
   .pf-top > .pts { grid-column: 13 / 17; grid-row: 1 / 5; }
   .pf-top > .ints { grid-column: 1 / 8; grid-row: 5 / 10; }
   .pf-top > .lkd { grid-column: 13 / 17; grid-row: 5 / 10; }
-  .pf-top > .pstage__hint { grid-column: 8 / 13; grid-row: 8 / 9; }
+  .pf-top > .pstage__hint { grid-column: 8 / 13; grid-row: 8 / 10; }
   .pf-top > .ledger { grid-column: 1 / 17; grid-row: 10 / 15; }
   .lkd__row { flex-wrap: wrap; }
 }
