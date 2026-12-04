@@ -1,0 +1,24 @@
+---
+import Base from '~/layouts/Base.astro';
+import ProfileApp from '~/components/profile/ProfileApp';
+import { getRepo } from '~/lib/repo';
+import { t } from '~/components/profile/copy';
+
+const repo = getRepo();
+const [universities, clubs] = await Promise.all([repo.listUniversities(), repo.listClubs()]);
+---
+<Base title={t.pageTitle} noindex>
+  <ProfileApp
+    client:only="react"
+    universities={universities.map((u) => ({ id: u.id, short: u.short, name: u.name }))}
+    clubs={clubs.map((c) => ({ id: c.id, name: c.name }))}
+  >
+    <section slot="fallback" class="sec--tight">
+      <div class="col grid">
+        <div class="blk blk--ink snap" style="--x:1/7;--y:1/3;--x12:1/8;--y12:1/3">
+          <p class="h4">{t.loading}</p>
+        </div>
+      </div>
+    </section>
+  </ProfileApp>
+</Base>

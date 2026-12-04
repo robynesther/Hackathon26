@@ -133,3 +133,57 @@ export const EVENT_TYPE_LABEL: Record<EventType, string> = {
   pitch: 'Pitch',
   visita: 'Visita',
 };
+
+/* --- Perfil de socio: carta, puntos, colección --------------------------- */
+
+export type Rarity = 'comun' | 'rara' | 'epica' | 'legendaria';
+export type CollectibleKind = 'sede' | 'evento' | 'idea';
+export type CardPattern = 'dots' | 'stripes' | 'grid' | 'checker' | 'rays' | 'waves';
+
+/** Una carta del álbum de la temporada. El dibujo es tipográfico: sin fotos. */
+export interface CollectibleCard {
+  id: ID;
+  /** Número en el álbum, de 1 a N. */
+  n: number;
+  name: string;
+  kind: CollectibleKind;
+  rarity: Rarity;
+  /** Lo que se pinta grande en la carta (2–8 caracteres). */
+  glyph: string;
+  pattern: CardPattern;
+  /** Una frase, con gracia. */
+  line: string;
+}
+
+export type PointReason = 'asistencia' | 'ayuda' | 'organiza' | 'reto' | 'invita';
+
+/** Puntos que da el equipo de SEA. El socio los ve; solo un admin los crea. */
+export interface PointAward {
+  id: ID;
+  amount: number;
+  reason: PointReason;
+  /** Qué pasó, en una línea: «Viniste a la pitch night de UC3M». */
+  note: string;
+  /** Quién los dio: «Equipo SEA», «Club UPM». */
+  by: string;
+  at: ISODateTime;
+}
+
+export interface PlayerProfile extends Sample {
+  memberId: ID;
+  displayName: string;
+  universityId: ID | 'otra';
+  clubId: ID | null;
+  /** Lo que hace en la red: «Socia», «Organiza», «Mentor». */
+  role: string;
+  memberSince: ISODateTime;
+  memberNumber: number;
+  interests: string[];
+  eventsAttended: number;
+  campusesVisited: number;
+  points: PointAward[];
+  /** Sobres sin abrir. Se ganan viniendo a eventos. */
+  packs: number;
+  /** id de carta → copias. */
+  collection: Record<ID, number>;
+}
