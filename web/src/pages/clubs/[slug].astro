@@ -1,0 +1,172 @@
+---
+import type { GetStaticPaths } from 'astro';
+import Base from '~/layouts/Base.astro';
+import EventCard from '~/components/events/EventCard.astro';
+import InfoRow from '~/components/clubs/InfoRow.astro';
+import SaveClubButton from '~/components/clubs/SaveClubButton';
+import Icon from '~/components/ui/Icon.astro';
+import SampleTag from '~/components/ui/SampleTag.astro';
+import { getRepo } from '~/lib/repo';
+import { site } from '~/i18n/es';
+import type { Club } from '~/lib/domain/types';
+
+export const getStaticPaths = (async () => {
+  const clubs = await getRepo().listClubs();
+  return clubs.map((club) => ({ params: { slug: club.slug }, props: { club } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  club: Club;
+}
+const { club } = Astro.props;
+const repo = getRepo();
+const [university, events] = await Promise.all([
+  repo.getUniversity(club.universityId),
+  repo.listEvents({ clubId: club.id, limit: 3 }),
+]);
+
+const mono = university?.short ?? club.name.slice(0, 3).toUpperCase();
+const handle = club.instagram?.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/$/, '');
+const instagramUrl = handle ? `https://www.instagram.com/${handle}/` : undefined;
+const host = (u: string) => u.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const url = new URL(`/clubs/${club.slug}`, Astro.site).toString();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: club.name,
+  url,
+  description: club.tagline,
+  email: club.contactEmail,
+  ...(club.foundedYear ? { foundingDate: String(club.foundedYear) } : {}),
+  knowsAbout: club.areas,
+  sameAs: [instagramUrl, club.linkedin, club.website].filter(Boolean),
+  ...(university
+    ? { address: { '@type': 'PostalAddress', addressLocality: university.city, addressCountry: 'ES' } }
+    : {}),
+  parentOrganization: {
+    '@type': 'Organization',
+    name: `${site.name} · ${site.fullName}`,
+    url: new URL('/', Astro.site).toString(),
+  },
+};
+---
+<Base title={club.name} description={club.tagline} jsonLd={jsonLd}>
+  <section class="sec--tight" aria-labelledby="h-club">
+    <div class="col grid">
+      <div
+        class="blk blk--ink club-mono"
+        style={`--x:1/4;--y:1;--x12:1/4;--y12:1;--len:${mono.length};view-transition-name:club-${club.slug}-mono`}
+        aria-hidden="true"
+        data-press
+      >{mono}</div>
+
+      <div class="blk snap club-head" style="--x:4/17;--y:1;--x12:4/13;--y12:1">
+        <SampleTag show={!!club.sample} />
+        <h1 id="h-club">{club.name}</h1>
+        {university && (
+          <p class="club-head__uni">
+            {university.name} · {university.city}{club.foundedYear && ` · Desde ${club.foundedYear}`}
+          </p>
+        )}
+        <p class="lead">{club.tagline}</p>
+      </div>
+
+      <div class="blk blk--band snap club-actions" style="--x:4/17;--y:2;--x12:4/13;--y12:2">
+        <a class="btn btn--red" href={`/unirme?clubs=${encodeURIComponent(club.id)}`}>Unirme a este club <Icon name="arrow" /></a>
+        <SaveClubButton client:idle clubId={club.id} slug={club.slug} />
+      </div>
+
+      <InfoRow label="Sobre el club" id="h-about" style="--x:1/13;--y:4;--x12:1/13;--y12:4">
+        <p>{club.description}</p>
+      </InfoRow>
+      <InfoRow label="Áreas" id="h-areas" style="--x:1/13;--y:5;--x12:1/13;--y12:5">
+        <ul class="club-tags" role="list">
+          {club.areas.map((a) => <li><a class="tag tag--ink" href={`/clubs?area=${encodeURIComponent(a)}`}>{a}</a></li>)}
+        </ul>
+      </InfoRow>
+      <InfoRow label="Cómo entrar" id="h-join" style="--x:1/13;--y:6;--x12:1/13;--y12:6">
+        <p>{club.howToJoin}</p>
+      </InfoRow>
+      <InfoRow label="Quién lo lleva" id="h-leads" style="--x:1/13;--y:7;--x12:1/13;--y12:7">
+        <ul class="club-leads" role="list">
+          {club.leads.map((l) => <li><b>{l.name}</b><span>{l.role}</span></li>)}
+        </ul>
+        <SampleTag show={!!club.sample} />
+      </InfoRow>
+
+      <div class="blk blk--ink snap club-contact" style="--x:13/17;--y:4/8;--x12:1/13;--y12:8">
+        <h2 id="h-contact" class="h4">Contacto</h2>
+        <ul class="meta club-contact__list" role="list">
+          {instagramUrl && <li><Icon name="insta" /><a href={instagramUrl} rel="noopener">@{handle}</a></li>}
+          <li><Icon name="mail" /><a href={`mailto:${club.contactEmail}`}>{club.contactEmail}</a></li>
+          {club.website && <li><Icon name="link" /><a href={club.website} rel="noopener">{host(club.website)}</a></li>}
+          {club.linkedin && <li><Icon name="link" /><a href={club.linkedin} rel="noopener">LinkedIn</a></li>}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-events">
+    <div class="col grid">
+      <div class="blk blk--ink snap club-evhead" style="--x:1/5;--y:1;--x12:1/13;--y12:1">
+        <h2 id="h-events">Próximos eventos</h2>
+        <a class="link-arrow" href="/eventos">Todos los eventos <Icon name="arrow" /></a>
+      </div>
+      {events.length === 0 && (
+        <div class="blk snap club-evempty" style="--x:5/13;--y:1;--x12:1/9;--y12:2">
+          <p class="lead">Este club aún no tiene eventos publicados.</p>
+          <p class="small muted">Mientras tanto, mira los del resto de clubs: casi todos están abiertos a cualquier universidad.</p>
+        </div>
+      )}
+      {events.map((e, i) => (
+        <EventCard
+          event={e}
+          university={university}
+          club={club}
+          style={`--x:${5 + i * 4}/${9 + i * 4};--y:1;--x12:${1 + i * 4}/${5 + i * 4};--y12:2`}
+        />
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* Monograma: la sigla de la universidad, del tamaño que quepa en 3 casillas. */
+  .club-mono {
+    align-self: start; aspect-ratio: 1; padding: 0;
+    display: grid; place-items: center;
+    font: 700 min(calc((3 * var(--u) - 2 * var(--s-5)) / (var(--len) * .6)), calc(var(--u) * 1.1)) / 1 var(--font-mono);
+    letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 815px) {
+    .club-mono { justify-self: start; width: calc(3 * var(--u)); }
+  }
+
+  .club-head__uni { font: var(--t-ui); font-weight: 500; color: var(--c-fg-muted); }
+  .club-head h1 { max-width: 22ch; }
+
+  .club-actions { justify-content: flex-start; gap: var(--s-3) var(--s-4); }
+
+  .club-tags { display: flex; flex-wrap: wrap; gap: var(--s-2); list-style: none; margin: 0; padding: 0; }
+  .club-tags a { text-decoration: none; }
+  .club-tags a:hover { text-decoration: underline; text-decoration-color: var(--sea-white); }
+
+  .club-leads { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-8); list-style: none; margin: 0; padding: 0; }
+  .club-leads li { display: flex; flex-direction: column; gap: 2px; }
+  .club-leads b { font: var(--t-h4); }
+  .club-leads span { font: var(--t-small); color: var(--c-fg-muted); }
+
+  .club-contact { padding-inline: var(--s-6); }
+  .club-contact__list { flex-direction: column; gap: var(--s-3); font: var(--t-small); list-style: none; margin: 0; padding: 0; }
+  .club-contact__list li { align-items: flex-start; min-width: 0; }
+  .club-contact__list .icon { margin-top: 2px; }
+  .club-contact .club-contact__list a { overflow-wrap: anywhere; color: var(--c-on-inverse); text-decoration-color: currentColor; }
+
+  .club-evhead { justify-content: space-between; }
+  .club-evhead .link-arrow:hover { text-decoration-color: var(--sea-white); }
+  .club-evempty { justify-content: center; }
+  @media (min-width: 816px) and (max-width: 1071px) {
+    .club-evhead { flex-direction: row; align-items: center; flex-wrap: wrap; }
+  }
+</style>

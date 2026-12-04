@@ -1,0 +1,33 @@
+---
+/**
+ * Fila de ficha: etiqueta a la izquierda (3 casillas), contenido a la
+ * derecha, un solo bloque partido por un filete que cae en la retícula.
+ * En móvil la etiqueta va encima. La usan la página de club y /privacidad.
+ */
+interface Props {
+  label: string;
+  id: string;
+  style?: string;
+  class?: string;
+}
+const { label, id, style, class: cls } = Astro.props;
+---
+<div class:list={['blk snap irow', cls]} style={style}>
+  <h2 class="irow__l" id={id}>{label}</h2>
+  <div class="irow__c"><slot /></div>
+</div>
+
+<style>
+  .irow { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+  .irow__l { font: var(--t-h4); padding: var(--s-5) var(--pad) 0; }
+  .irow__c {
+    display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-3);
+    padding: var(--s-3) var(--pad) var(--s-5); min-width: 0;
+  }
+  .irow__c :global(p), .irow__c :global(ul) { max-width: 34em; }
+  @media (min-width: 816px) {
+    .irow { grid-template-columns: calc(3 * var(--u)) minmax(0, 1fr); }
+    .irow__l { padding: var(--s-5) var(--s-5); box-shadow: inset calc(-1 * var(--rule)) 0 0 var(--c-line); }
+    .irow__c { padding: var(--s-5) var(--pad); }
+  }
+</style>

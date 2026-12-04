@@ -1,0 +1,83 @@
+---
+/**
+ * Privacidad. Borrador honesto: lo que pide el formulario de alta y qué se
+ * hace con ello. Lo que aún no está decidido (entidad, email, región exacta,
+ * plazos) va marcado como «Pendiente» y no se inventa.
+ */
+import Base from '~/layouts/Base.astro';
+import InfoRow from '~/components/clubs/InfoRow.astro';
+
+const rows = (start: number) => (i: number) => `--x:1/13;--y:${start + i}/${start + i + 1};--x12:1/13;--y12:${start + i}/${start + i + 1}`;
+const at = rows(3);
+---
+<Base title="Privacidad" description="Qué datos pide SEA cuando te unes, para qué los usa, dónde se guardan y cómo borrarlos.">
+  <section class="sec--tight" aria-labelledby="h-priv">
+    <div class="col grid">
+      <div class="blk blk--ink snap priv-head" style="--x:1/9;--y:1;--x12:1/9;--y12:1">
+        <h1 id="h-priv">Privacidad</h1>
+        <p>Qué datos nos das al unirte, para qué los usamos y cómo pedir que los borremos.</p>
+      </div>
+
+      <div class="blk snap priv-draft" style="--x:13/17;--y:3;--x12:1/13;--y12:2">
+        <span class="tag tag--pending">Borrador</span>
+        <p class="small">Este texto aún no tiene revisión legal. Lo marcado como <b>Pendiente</b> se completará antes de abrir el registro.</p>
+      </div>
+
+      <InfoRow label="Responsable" id="h-who" style={at(0)}>
+        <p>SEA (Spanish Entrepreneurship Association), la red de clubs de emprendimiento de UC3M, UPM, UPV, UCJC y Comillas.</p>
+        <p><span class="tag tag--pending">Pendiente: entidad responsable, NIF y dirección</span></p>
+        <p><span class="tag tag--pending">Pendiente: email de contacto para privacidad</span></p>
+      </InfoRow>
+
+      <InfoRow label="Qué datos" id="h-what" style={at(1)}>
+        <p>Los que rellenas en el formulario para unirte:</p>
+        <ul class="perks">
+          <li>Nombre y apellidos.</li>
+          <li>Email.</li>
+          <li>Universidad.</li>
+          <li>Estudios, si quieres ponerlos (es opcional).</li>
+          <li>Los clubs que eliges.</li>
+          <li>Cuándo aceptaste este texto y qué versión aceptaste.</li>
+        </ul>
+      </InfoRow>
+
+      <InfoRow label="Para qué" id="h-why" style={at(2)}>
+        <p>Para darte de alta en SEA y en los clubs que elijas, y para escribirte sobre eventos y novedades de la red. Nada más: no vendemos tus datos ni los usamos para publicidad.</p>
+        <p>Los ve el equipo de SEA y, para gestionar tu entrada, quien lleva los clubs que eliges.</p>
+        <p><span class="tag tag--pending">Pendiente: confirmar quién accede a qué</span></p>
+      </InfoRow>
+
+      <InfoRow label="Base legal" id="h-basis" style={at(3)}>
+        <p>Tu consentimiento, que das al marcar la casilla del formulario (artículo 6.1.a del RGPD). Puedes retirarlo cuando quieras; lo que hicimos antes con tu permiso sigue siendo válido.</p>
+      </InfoRow>
+
+      <InfoRow label="Cuánto tiempo" id="h-time" style={at(4)}>
+        <p>Mientras seas miembro. Si pides la baja, borramos tus datos.</p>
+        <p><span class="tag tag--pending">Pendiente: plazo de borrado y de las copias de seguridad</span></p>
+      </InfoRow>
+
+      <InfoRow label="Dónde" id="h-where" style={at(5)}>
+        <p>En Amazon Web Services (AWS), en una región de la Unión Europea.</p>
+        <p><span class="tag tag--pending">Pendiente: región exacta de AWS</span></p>
+      </InfoRow>
+
+      <InfoRow label="Tus derechos" id="h-rights" style={at(6)}>
+        <p>Puedes pedir ver tus datos, corregirlos, borrarlos, llevártelos o que dejemos de usarlos. Escríbenos por email desde la dirección con la que te uniste y te respondemos en un mes como máximo.</p>
+        <p><span class="tag tag--pending">Pendiente: email de contacto para privacidad</span></p>
+        <p>Si crees que no lo hemos hecho bien, puedes reclamar ante la Agencia Española de Protección de Datos: <a href="https://www.aepd.es" rel="noopener">aepd.es</a>.</p>
+      </InfoRow>
+
+      <InfoRow label="Cookies" id="h-cookies" style={at(7)}>
+        <p>No usamos cookies de publicidad. Si entras con tu cuenta, tu navegador guarda lo necesario para mantener la sesión abierta.</p>
+        <p><span class="tag tag--pending">Pendiente: lista de lo que se guarda en el navegador</span></p>
+      </InfoRow>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .priv-head { justify-content: flex-end; }
+  .priv-head p { color: var(--c-on-inverse-muted); max-width: 34em; }
+  .priv-draft { justify-content: center; }
+  .tag--pending { align-self: flex-start; }
+</style>

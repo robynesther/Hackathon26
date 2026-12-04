@@ -1,8 +1,13 @@
 ---
-/** Tarjeta de club: monograma con la sigla de la universidad y el nombre. */
+/**
+ * Tarjeta de club: monograma con la sigla de la universidad y el nombre.
+ * El mismo HTML vive en ClubTile.tsx (directorio con filtros): si cambias
+ * uno, cambia el otro. Estilos compartidos en club-card.css.
+ */
 import type { Club, University } from '~/lib/domain/types';
 import Icon from '~/components/ui/Icon.astro';
 import SampleTag from '~/components/ui/SampleTag.astro';
+import './club-card.css';
 
 interface Props {
   club: Club;
@@ -25,16 +30,3 @@ const { club: c, university: u, style, class: cls, ...rest } = Astro.props;
     <span class="link-arrow" aria-hidden="true">Ver club <Icon name="arrow" /></span>
   </div>
 </article>
-
-<style>
-  .clc { gap: var(--s-3); }
-  .clc__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); }
-  .clc__mono {
-    display: inline-grid; place-items: center; min-width: var(--u); height: var(--u); padding: 0 10px;
-    background: var(--c-inverse); color: var(--c-on-inverse);
-    font: 700 clamp(15px, calc(var(--u) * .26), 20px) / 1 var(--font-mono); letter-spacing: .02em;
-  }
-  .clc__name { font: var(--t-h3); letter-spacing: var(--track-tight); }
-  .clc__uni { color: var(--c-fg-muted); margin-top: calc(-1 * var(--s-2)); }
-  .clc__foot { margin-top: auto; padding-top: var(--s-2); }
-</style>

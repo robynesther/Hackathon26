@@ -1,0 +1,56 @@
+---
+import Base from '~/layouts/Base.astro';
+import ClubDirectory from '~/components/clubs/ClubDirectory';
+import Icon from '~/components/ui/Icon.astro';
+import { getRepo } from '~/lib/repo';
+import { home, cta, site } from '~/i18n/es';
+
+const repo = getRepo();
+const [universities, clubs] = await Promise.all([repo.listUniversities(), repo.listClubs()]);
+const order = Object.fromEntries(universities.map((u) => [u.id, u.order]));
+const sorted = [...clubs].sort((a, b) => (order[a.universityId] ?? 99) - (order[b.universityId] ?? 99));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Clubs de SEA',
+  itemListElement: sorted.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: new URL(`/clubs/${c.slug}`, Astro.site).toString(),
+    name: c.name,
+  })),
+};
+---
+<Base
+  title="Clubs"
+  description={`Los clubs de emprendimiento de ${site.name}: uno en cada universidad. Filtra por campus o por área y entra en el que quieras.`}
+  jsonLd={jsonLd}
+>
+  <section class="sec--tight" aria-labelledby="h-clubs">
+    <div class="col grid">
+      <div class="blk blk--ink snap clubs-head" style="--x:1/9;--y:1;--x12:1/9;--y12:1">
+        <h1 id="h-clubs">Clubs</h1>
+        <p>Un club de emprendimiento en cada universidad. Entra en el tuyo o en el de al lado.</p>
+      </div>
+      <ClubDirectory client:load clubs={sorted} universities={universities} firstRow={4} />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-own">
+    <div class="col grid">
+      <div class="blk blk--ink snap clubs-cta" style="--x:5/17;--y:1;--x12:3/13;--y12:1">
+        <h2 id="h-own">{home.clubsCtaH2}</h2>
+        <p>{home.clubsCtaText}</p>
+        <a class="btn btn--red" href="/unirme?club=1">{cta.registerClub} <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .clubs-head { justify-content: flex-end; }
+  .clubs-head p { color: var(--c-on-inverse-muted); max-width: 34em; }
+  .clubs-cta { justify-content: center; }
+  .clubs-cta p { max-width: 46ch; }
+</style>
