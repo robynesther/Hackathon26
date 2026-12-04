@@ -1,5 +1,5 @@
 /* =========================================================================
-   Perfil: carta de jugador, puntos, intereses, sellos, sobres y álbum.
+   Perfil: carta de jugador, puntos, intereses, LinkedIn, sobres y álbum.
    Solo tokens del design system. Nada de rojo sobre tinta, esquinas rectas,
    la sombra dura es el único gesto de profundidad.
    ========================================================================= */
@@ -102,9 +102,8 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .pcard__meta { font: 500 3.6cqi / 1.3 var(--font-sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: -0.6cqi; }
-.pcard__stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--sea-ink); }
-.pcard__stats > span { display: flex; align-items: baseline; gap: 1.6cqi; padding: 1.6cqi 0 0; }
-.pcard__stats > span:nth-child(n+4) { padding-top: .8cqi; }
+.pcard__stats { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 2px solid var(--sea-ink); }
+.pcard__stats > span { display: flex; flex-direction: column; gap: 1cqi; padding: 1.8cqi 0 0; }
 .pcard__stats b { font: 700 6.4cqi / 1 var(--font-mono); }
 .pcard__stats small { font: 700 3.2cqi / 1 var(--font-mono); letter-spacing: .08em; }
 .pcard__foot { display: flex; justify-content: space-between; font: 500 3cqi / 1 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; margin-top: auto; }
@@ -129,10 +128,13 @@
 .pcard__backname { font: 700 8cqi / 1.05 var(--font-mono); text-transform: uppercase; letter-spacing: -.02em; }
 .pcard__facts { display: flex; flex-direction: column; gap: 3.6cqi; font: 500 4.2cqi / 1.3 var(--font-sans); }
 .pcard__facts small { display: block; font: 700 3cqi / 1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c-on-inverse-muted); }
-.pcard__barcode {
-  height: 12cqi; margin-top: auto;
-  background: repeating-linear-gradient(90deg, var(--sea-white) 0 2px, transparent 2px 5px, var(--sea-white) 5px 9px, transparent 9px 11px, var(--sea-white) 11px 12px, transparent 12px 17px);
-}
+.pcard__qr { display: grid; grid-template-columns: 44cqi 1fr; align-items: end; gap: 4cqi; margin-top: auto; }
+.pcard__qrbox { display: block; aspect-ratio: 1; padding: 2.6cqi; background: var(--sea-white); color: var(--sea-ink); }
+.pcard__qrbox svg { display: block; width: 100%; height: 100%; }
+.pcard__qr--empty .pcard__qrbox { background: transparent; outline: 2px dashed var(--c-on-inverse-muted); outline-offset: -2px; }
+.pcard__qrtxt { display: flex; flex-direction: column; gap: 1.2cqi; min-width: 0; font: 500 3.8cqi / 1.3 var(--font-sans); }
+.pcard__qrtxt small { font: 700 3cqi / 1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--c-on-inverse-muted); }
+.pcard__qrurl { font: 500 3cqi / 1.3 var(--font-mono); color: var(--c-on-inverse-muted); overflow-wrap: anywhere; }
 
 /* --- Puntos -------------------------------------------------------------- */
 @media (min-width: 816px) and (max-width: 1071px) { .pts { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); } }
@@ -163,16 +165,10 @@
 .ints__chip .ints__check { width: 0; margin-right: -8px; transition: width var(--dur) var(--ease-out), margin var(--dur) var(--ease-out); }
 .ints__chip[aria-pressed="true"] .ints__check { width: 16px; margin-right: 0; }
 
-/* --- Sellos -------------------------------------------------------------- */
-.stamps__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
-.stamps__next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-size: 13px; }
-.stamps__grid { list-style: none; margin: var(--s-1) 0 var(--s-2); padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-4) var(--s-3); }
-.stamp-s {
-  display: grid; place-items: center; min-height: 46px; padding: 6px;
-  text-align: center; font: 700 11px / 1.2 var(--font-mono); letter-spacing: .06em; text-transform: uppercase;
-  border: 2px dashed var(--c-line); color: var(--c-fg-muted);
-}
-.stamp-s.is-on { border: 3px solid var(--sea-ink); color: var(--sea-ink); box-shadow: inset 0 0 0 3px var(--sea-white), inset 0 0 0 4px var(--sea-ink); }
+/* --- LinkedIn ----------------------------------------------------------- */
+.lkd { gap: var(--s-2); }
+.lkd__row { display: flex; gap: var(--s-2); margin-top: var(--s-1); }
+.lkd__input { flex: 1 1 auto; min-width: 0; font-family: var(--font-mono); font-size: 14px; }
 
 /* --- Colección: cabecera y sobres --------------------------------------- */
 .coll-head { gap: var(--s-3); }
@@ -418,9 +414,8 @@
   .pf-top > .pstage { grid-column: 8 / 13; grid-row: 1 / 8; }
   .pf-top > .pts { grid-column: 13 / 17; grid-row: 1 / 5; }
   .pf-top > .ints { grid-column: 1 / 8; grid-row: 5 / 10; }
-  .pf-top > .stamps { grid-column: 13 / 17; grid-row: 5 / 10; }
+  .pf-top > .lkd { grid-column: 13 / 17; grid-row: 5 / 10; }
   .pf-top > .pstage__hint { grid-column: 8 / 13; grid-row: 8 / 9; }
   .pf-top > .ledger { grid-column: 1 / 17; grid-row: 10 / 15; }
-  .stamps__grid { grid-template-columns: repeat(2, 1fr); }
-  .stamps__head { flex-wrap: wrap; }
+  .lkd__row { flex-wrap: wrap; }
 }

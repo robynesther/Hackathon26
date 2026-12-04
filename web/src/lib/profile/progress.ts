@@ -1,6 +1,6 @@
 /**
  * Lo que se calcula a partir del perfil: total de puntos, nivel de la carta,
- * media y sellos. Funciones puras; la interfaz solo pinta lo que devuelven.
+ * y media. Funciones puras; la interfaz solo pinta lo que devuelven.
  */
 import type { PlayerProfile } from '~/lib/domain/types';
 import { CATALOG } from '~/lib/collectibles/catalog';
@@ -29,27 +29,6 @@ export const uniqueCards = (p: PlayerProfile) => CATALOG.filter((c) => (p.collec
 
 /** La «media» de la carta: sube con puntos y eventos, nunca pasa de 99. */
 export const rating = (p: PlayerProfile) => Math.min(99, 50 + Math.floor(totalPoints(p) / 12) + p.eventsAttended);
-
-export interface Stamp {
-  id: string;
-  label: string;
-  /** Cómo se consigue, para el sello que aún no tienes. */
-  how: string;
-  earned: boolean;
-}
-
-export function stampsOf(p: PlayerProfile): Stamp[] {
-  const pts = totalPoints(p);
-  const cards = uniqueCards(p);
-  return [
-    { id: 'primer-evento', label: 'Primer evento', how: 'Ven a un evento', earned: p.eventsAttended >= 1 },
-    { id: 'tres-campus', label: 'Tres campus', how: 'Ve a eventos en tres universidades', earned: p.campusesVisited >= 3 },
-    { id: 'cien', label: '100 puntos', how: 'Llega a 100 puntos', earned: pts >= 100 },
-    { id: 'organiza', label: 'Manos a la obra', how: 'Ayuda a montar un evento', earned: p.points.some((a) => a.reason === 'ayuda' || a.reason === 'organiza') },
-    { id: 'coleccion', label: 'Medio álbum', how: `Consigue ${CATALOG.length / 2} cartas distintas`, earned: cards >= CATALOG.length / 2 },
-    { id: 'album', label: 'Álbum lleno', how: `Consigue las ${CATALOG.length} cartas`, earned: cards >= CATALOG.length },
-  ];
-}
 
 export const initials = (name: string) =>
   name

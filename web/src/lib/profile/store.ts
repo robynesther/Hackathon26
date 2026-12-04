@@ -13,6 +13,8 @@ import { rollPack } from '~/lib/collectibles/packs';
 export interface ProfileStore {
   load(user: AuthUser): Promise<PlayerProfile>;
   setInterests(user: AuthUser, interests: string[]): Promise<PlayerProfile>;
+  /** `null` lo quita. Llega ya normalizado (ver `linkedinUrl`). */
+  setLinkedin(user: AuthUser, url: string | null): Promise<PlayerProfile>;
   /** Abre un sobre: lo descuenta y mete sus cartas en la colección. */
   openPack(user: AuthUser): Promise<{ profile: PlayerProfile; cards: CollectibleCard[] }>;
 }
@@ -69,8 +71,8 @@ function read(user: AuthUser): PlayerProfile {
 
 function write(p: PlayerProfile) {
   // Solo se guarda lo que el socio cambia; el resto viene del «servidor».
-  const { interests, packs, collection } = p;
-  localStorage.setItem(key(p.memberId), JSON.stringify({ interests, packs, collection }));
+  const { interests, linkedin, packs, collection } = p;
+  localStorage.setItem(key(p.memberId), JSON.stringify({ interests, linkedin, packs, collection }));
 }
 
 export function createSampleProfileStore(): ProfileStore {
@@ -80,6 +82,11 @@ export function createSampleProfileStore(): ProfileStore {
     },
     async setInterests(user, interests) {
       const p = { ...read(user), interests };
+      write(p);
+      return p;
+    },
+    async setLinkedin(user, url) {
+      const p = { ...read(user), linkedin: url ?? undefined };
       write(p);
       return p;
     },

@@ -3,6 +3,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { PlayerProfile } from '~/lib/domain/types';
 import type { Tier } from '~/lib/profile/progress';
 import { SEASON } from '~/lib/collectibles/catalog';
+import { linkedinShort } from '~/lib/profile/linkedin';
+import { QrCode } from './QrCode';
 import { Tilt } from './Tilt';
 import { EASE_OUT } from './motion-utils';
 import { t } from './copy';
@@ -15,14 +17,14 @@ export interface PlayerCardData {
   universityShort: string;
   clubName?: string;
   since: string;
-  stats: { eve: number; pts: number; clb: number; crt: number; sel: number; cmp: number };
+  stats: { eve: number; pts: number; clb: number; crt: number; cmp: number };
 }
 
 export function PlayerCard({ data }: { data: PlayerCardData }) {
   const reduce = useReducedMotion();
   const [flipped, setFlipped] = useState(false);
   const { profile: p, tier, stats } = data;
-  const statKeys = ['eve', 'pts', 'clb', 'crt', 'sel', 'cmp'] as const;
+  const statKeys = ['eve', 'pts', 'clb', 'crt', 'cmp'] as const;
 
   return (
     <motion.div
@@ -99,7 +101,26 @@ export function PlayerCard({ data }: { data: PlayerCardData }) {
                   {p.interests.length ? p.interests.join(' · ') : '—'}
                 </span>
               </span>
-              <span className="pcard__barcode" />
+              {p.linkedin ? (
+                <span className="pcard__qr">
+                  <span className="pcard__qrbox">
+                    <QrCode value={p.linkedin} />
+                  </span>
+                  <span className="pcard__qrtxt">
+                    <small>LinkedIn</small>
+                    {t.card.qr}
+                    <span className="pcard__qrurl">{linkedinShort(p.linkedin)}</span>
+                  </span>
+                </span>
+              ) : (
+                <span className="pcard__qr pcard__qr--empty">
+                  <span className="pcard__qrbox" />
+                  <span className="pcard__qrtxt">
+                    <small>LinkedIn</small>
+                    {t.card.noQr}
+                  </span>
+                </span>
+              )}
               <span className="pcard__foot">
                 <span>{t.card.member(p.memberNumber)}</span>
                 <span>{t.card.season(SEASON)}</span>

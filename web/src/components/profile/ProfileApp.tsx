@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import type { CollectibleCard, PlayerProfile } from '~/lib/domain/types';
 import type { AuthUser } from '~/lib/auth/types';
 import { getAuth } from '~/lib/auth';
 import { getProfileStore, INTERESTS } from '~/lib/profile/store';
-import { initials, rating, stampsOf, tierOf, totalPoints, uniqueCards } from '~/lib/profile/progress';
+import { initials, rating, tierOf, totalPoints, uniqueCards } from '~/lib/profile/progress';
+import { linkedinShort, linkedinUrl } from '~/lib/profile/linkedin';
 import { CATALOG, RARITIES, RARITY_LABEL } from '~/lib/collectibles/catalog';
 import { relayout } from '~/lib/grid';
 import { PlayerCard } from './PlayerCard';
@@ -153,43 +154,65 @@ function Interests({ user, profile, onChange }: { user: AuthUser; profile: Playe
   );
 }
 
-/* --- Sellos ---------------------------------------------------------------- */
+/* --- LinkedIn ------------------------------------------------------------- */
 
-const STAMP_TILT = [-7, 4, -3, 6, -5, 3];
+function Linkedin({ user, profile, onChange }: { user: AuthUser; profile: PlayerProfile; onChange(p: PlayerProfile): void }) {
+  const [value, setValue] = useState(profile.linkedin ? linkedinShort(profile.linkedin) : '');
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'invalid' | 'error'>('idle');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-function Stamps({ profile }: { profile: PlayerProfile }) {
-  const reduce = useReducedMotion();
-  const ref = useRef<HTMLUListElement>(null);
-  const inView = useInView(ref, { once: true, margin: '0px 0px -10% 0px' });
-  const stamps = stampsOf(profile);
-  const next = stamps.find((s) => !s.earned);
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const url = value.trim() ? linkedinUrl(value) : null;
+    if (value.trim() && !url) return setStatus('invalid');
+    if (url === (profile.linkedin ?? null)) return;
+    setStatus('saving');
+    try {
+      const next = await getProfileStore().setLinkedin(user, url);
+      onChange(next);
+      setValue(url ? linkedinShort(url) : '');
+      setStatus('saved');
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setStatus('idle'), 1600);
+    } catch {
+      setStatus('error');
+    }
+  }
+
+  const msg = { idle: '', saving: t.linkedin.saving, saved: t.linkedin.saved, invalid: t.linkedin.invalid, error: t.linkedin.error }[status];
   return (
-    <div className="blk snap stamps" style={{ '--x': '1/7', '--y': '8/11', '--x12': '8/13', '--y12': '9/13' } as never}>
-      <div className="stamps__head">
-        <h2 className="h4">{t.stamps.h}</h2>
-        <p className="small muted stamps__next" title={next?.how}>{next ? t.stamps.next(next.label) : t.stamps.all}</p>
+    <form className="blk snap lkd" onSubmit={save} noValidate style={{ '--x': '1/7', '--y': '8/11', '--x12': '8/13', '--y12': '9/13' } as never}>
+      <div className="row row--between">
+        <h2 className="h4">
+          <label htmlFor="lkd-url">{t.linkedin.h}</label>
+        </h2>
+        <span className={`ints__status is-${status === 'invalid' ? 'error' : status}`} id="lkd-status" role="status">
+          {msg}
+        </span>
       </div>
-      <ul className="stamps__grid" ref={ref}>
-        {stamps.map((s, i) => (
-          <li key={s.id}>
-            <motion.span
-              className={`stamp-s ${s.earned ? 'is-on' : ''}`}
-              title={s.earned ? s.label : t.stamps.locked(s.how)}
-              initial={s.earned && !reduce ? { scale: 1.9, opacity: 0, rotate: STAMP_TILT[i]! - 18 } : { rotate: STAMP_TILT[i] }}
-              animate={
-                inView || !s.earned
-                  ? { scale: 1, opacity: 1, rotate: STAMP_TILT[i] }
-                  : undefined
-              }
-              transition={{ delay: 0.5 + i * 0.12, duration: 0.32, ease: [0.5, 0, 0.75, 0] }}
-            >
-              {s.label}
-              {!s.earned && <span className="vh">. {t.stamps.locked(s.how)}</span>}
-            </motion.span>
-          </li>
-        ))}
-      </ul>
-    </div>
+      <p className="small muted" id="lkd-lead">{t.linkedin.lead}</p>
+      <div className="lkd__row">
+        <input
+          id="lkd-url"
+          className="input lkd__input"
+          type="text"
+          inputMode="url"
+          autoComplete="url"
+          spellCheck={false}
+          placeholder={t.linkedin.placeholder}
+          value={value}
+          aria-invalid={status === 'invalid' || undefined}
+          aria-describedby="lkd-lead lkd-status"
+          onChange={(e) => {
+            setValue(e.target.value);
+            if (status === 'invalid') setStatus('idle');
+          }}
+        />
+        <button type="submit" className="btn btn--ink btn--sm">
+          {t.linkedin.save}
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -343,7 +366,6 @@ export default function ProfileApp({ universities, clubs }: Props) {
         pts,
         clb: profile.clubId ? 1 : 0,
         crt: uniqueCards(profile),
-        sel: stampsOf(profile).filter((s) => s.earned).length,
         cmp: profile.campusesVisited,
       },
     };
@@ -395,7 +417,7 @@ export default function ProfileApp({ universities, clubs }: Props) {
 
           <Points profile={profile} />
           <Interests user={user} profile={profile} onChange={setProfile} />
-          <Stamps profile={profile} />
+          <Linkedin user={user} profile={profile} onChange={setProfile} />
           <Ledger profile={profile} />
         </div>
       </section>

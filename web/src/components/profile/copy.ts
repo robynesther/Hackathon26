@@ -13,13 +13,15 @@ export const t = {
     flip: 'Pulsa para darle la vuelta',
     hint: 'Toca la carta para ver el dorso',
     rating: 'Media',
-    stats: { eve: 'Eventos', pts: 'Puntos', clb: 'Clubs', crt: 'Cartas', sel: 'Sellos', cmp: 'Campus' },
-    statsShort: { eve: 'EVE', pts: 'PTS', clb: 'CLB', crt: 'CRT', sel: 'SEL', cmp: 'CMP' },
+    stats: { eve: 'Eventos', pts: 'Puntos', clb: 'Clubs', crt: 'Cartas', cmp: 'Campus' },
+    statsShort: { eve: 'EVE', pts: 'PTS', clb: 'CLB', crt: 'CRT', cmp: 'CMP' },
     member: (n: number) => `Nº ${String(n).padStart(4, '0')}`,
     season: (s: string) => `Temporada ${s}`,
     interests: 'Le mueve',
     since: 'Socio desde',
     club: 'Club',
+    qr: 'Escanea y conecta en LinkedIn',
+    noQr: 'Añade tu LinkedIn en el perfil y aquí saldrá tu QR',
   },
 
   points: {
@@ -40,11 +42,15 @@ export const t = {
     error: 'No se ha podido guardar. Prueba otra vez.',
   },
 
-  stamps: {
-    h: 'Sellos',
-    next: (label: string) => `Siguiente: ${label}`,
-    all: 'Los tienes todos. Enhorabuena.',
-    locked: (how: string) => `Aún no: ${how}`,
+  linkedin: {
+    h: 'Tu LinkedIn',
+    lead: 'Sale en un QR al dorso de tu carta: quien lo escanee llega a tu perfil.',
+    placeholder: 'linkedin.com/in/tu-nombre',
+    save: 'Guardar',
+    saving: 'Guardando…',
+    saved: 'Guardado',
+    invalid: 'Pega el enlace de tu perfil: linkedin.com/in/…',
+    error: 'No se ha podido guardar. Prueba otra vez.',
   },
 
   collection: {

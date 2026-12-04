@@ -179,6 +179,8 @@ export interface PlayerProfile extends Sample {
   memberSince: ISODateTime;
   memberNumber: number;
   interests: string[];
+  /** Perfil de LinkedIn (https://www.linkedin.com/in/…). Lo enseña el QR del dorso de la carta. */
+  linkedin?: string;
   eventsAttended: number;
   campusesVisited: number;
   points: PointAward[];
