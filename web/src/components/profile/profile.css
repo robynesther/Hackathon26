@@ -46,10 +46,13 @@
   font-variant-numeric: tabular-nums;
 }
 .pcard:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 4px; }
-.pcard__flip { position: absolute; inset: 0; display: block; transform-style: preserve-3d; }
+/* Plano a propósito: la cara que no toca la oculta PlayerCard al pasar de canto.
+   Sin preserve-3d ni backface-visibility, Chrome no tiene capas que descartar
+   mal y la carta no se queda en blanco ni deja ver la otra cara. */
+.pcard__flip { position: absolute; inset: 0; display: block; }
 .pcard__face, .pcard__back {
   position: absolute; inset: 0; display: flex; flex-direction: column;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden;
+  overflow: hidden;
   outline: 2px solid var(--sea-ink); outline-offset: -2px;
 }
 .pcard__face { background: var(--pc-bg, var(--sea-white)); padding: 5cqi 5.5cqi 4cqi; gap: 2.4cqi; }
