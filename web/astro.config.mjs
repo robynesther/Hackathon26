@@ -14,7 +14,10 @@ const adapter = process.env.SEA_ADAPTER === 'sst' ? (await import(adapterPkg)).d
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://sea.example',
+  // SEA_SITE / SEA_BASE solo los usa scripts/publish-kowalski.mjs (copia
+  // temporal en kowalski.page/SEA). Sin ellos, el build no cambia.
+  site: process.env.SEA_SITE ?? 'https://sea.example',
+  ...(process.env.SEA_BASE ? { base: process.env.SEA_BASE } : {}),
   integrations: [react()],
   ...(adapter ? { adapter } : {}),
   prefetch: { prefetchAll: true },
