@@ -1,0 +1,9 @@
+{
+  // Comprueba sst.config.ts. Necesita los tipos de SST, que se generan con
+  // `npx sst install` (carpeta .sst/). Uso: `npx tsc -p infra`.
+  // El tsconfig raíz excluye sst.config.ts para que `astro check` no dependa de .sst/.
+  "extends": "../tsconfig.json",
+  "include": ["../sst.config.ts", "../.sst/platform/config.d.ts"],
+  "exclude": [],
+  "compilerOptions": { "noEmit": true }
+}
