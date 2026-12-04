@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
+import { useEffect, useState } from 'react';
+import { motion, useReducedMotion, useSpring, useTransform } from 'motion/react';
 import type { PlayerProfile } from '~/lib/domain/types';
 import type { Tier } from '~/lib/profile/progress';
 import { SEASON } from '~/lib/collectibles/catalog';
@@ -26,6 +26,21 @@ export function PlayerCard({ data }: { data: PlayerCardData }) {
   const { profile: p, tier, stats } = data;
   const statKeys = ['eve', 'pts', 'clb', 'crt', 'cmp'] as const;
 
+  // El giro se lleva a mano: cada cara se oculta al pasar de canto (90°) en vez
+  // de fiarse de backface-visibility, que Chrome deja de aplicar a las capas que
+  // promueve mientras la carta se inclina y deja ver la otra cara a través.
+  const rotateY = useSpring(0, { stiffness: 160, damping: 18 });
+  useEffect(() => {
+    if (reduce) rotateY.jump(flipped ? 180 : 0);
+    else rotateY.set(flipped ? 180 : 0);
+  }, [flipped, reduce, rotateY]);
+  const backShown = (deg: number) => {
+    const a = ((deg % 360) + 360) % 360;
+    return a > 90 && a < 270;
+  };
+  const faceVis = useTransform(rotateY, (d) => (backShown(d) ? 'hidden' : 'visible'));
+  const backVis = useTransform(rotateY, (d) => (backShown(d) ? 'visible' : 'hidden'));
+
   return (
     <motion.div
       className="pstage__deal"
@@ -41,13 +56,9 @@ export function PlayerCard({ data }: { data: PlayerCardData }) {
           aria-label={`${t.card.label}: ${p.displayName}, ${tier.label}, media ${data.rating}. ${t.card.flip}.`}
           onClick={() => setFlipped((f) => !f)}
         >
-          <motion.span
-            className="pcard__flip"
-            animate={{ rotateY: flipped ? 180 : 0 }}
-            transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 160, damping: 18 }}
-          >
+          <motion.span className="pcard__flip" style={{ rotateY }}>
             {/* Cara */}
-            <span className="pcard__face">
+            <motion.span className="pcard__face" style={{ visibility: faceVis }}>
               <span className="pcard__top">
                 <span className="pcard__rate">
                   <b>{data.rating}</b>
@@ -79,10 +90,10 @@ export function PlayerCard({ data }: { data: PlayerCardData }) {
                 <span>{t.card.member(p.memberNumber)}</span>
               </span>
               <span className="pcard__sheen" />
-            </span>
+            </motion.span>
 
             {/* Dorso */}
-            <span className="pcard__back">
+            <motion.span className="pcard__back" style={{ visibility: backVis }}>
               <span className="pcard__mark pcard__mark--inv">SEA</span>
               <span className="pcard__backname">{p.displayName}</span>
               <span className="pcard__facts">
@@ -125,7 +136,7 @@ export function PlayerCard({ data }: { data: PlayerCardData }) {
                 <span>{t.card.member(p.memberNumber)}</span>
                 <span>{t.card.season(SEASON)}</span>
               </span>
-            </span>
+            </motion.span>
           </motion.span>
         </button>
       </Tilt>
