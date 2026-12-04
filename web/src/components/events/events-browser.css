@@ -78,9 +78,9 @@
    evento, una fila; las filas se tocan y comparten filete. */
 .evx-grid--list { row-gap: 0; }
 .evx-mhead {
-  flex-direction: row; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  flex-direction: row; flex-wrap: wrap; align-items: baseline; align-content: center; justify-content: space-between;
   gap: var(--s-1) var(--s-4);
-  min-height: var(--u); padding-block: var(--s-3);
+  min-height: var(--u); padding-block: var(--s-1);
 }
 .evx-mhead h2 { font: var(--t-h3); letter-spacing: var(--track-tight); }
 .evx-mcount { font: var(--t-ui); font-variant-numeric: tabular-nums; color: var(--c-on-inverse-muted); }
