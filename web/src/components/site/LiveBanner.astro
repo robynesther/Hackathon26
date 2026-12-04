@@ -1,11 +1,13 @@
 ---
 /* Cinta de aviso bajo la navegación: el texto corre de izquierda a derecha.
    Se repite en dos mitades iguales para que el bucle no tenga corte.
-   Para quitarla, borra <LiveBanner /> de Nav.astro. */
+   En tinta: el rojo de la primera pantalla es del botón y del bloque del muro.
+   Se para con el botón «Pausar» (WCAG 2.2.2: táctil y teclado), al pasar el
+   ratón o al enfocar algo dentro. Para quitarla, borra <LiveBanner /> de Nav.astro. */
 const message = 'Ahora mismo: Hackathon AWS × SEA';
 const items = Array.from({ length: 6 });
 ---
-<div class="live">
+<div class="live" data-live>
   <span class="sr-only">{message}</span>
   <div class="live__track" aria-hidden="true">
     {[0, 1].map(() => (
@@ -16,19 +18,32 @@ const items = Array.from({ length: 6 });
       </div>
     ))}
   </div>
+  <button type="button" class="live__pause"><span data-label>Pausar</span><span class="sr-only"> el aviso</span></button>
 </div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-live]').forEach((live) => {
+    const btn = live.querySelector<HTMLButtonElement>('.live__pause');
+    const label = btn?.querySelector('[data-label]');
+    btn?.addEventListener('click', () => {
+      const paused = live.classList.toggle('is-paused');
+      if (label) label.textContent = paused ? 'Reanudar' : 'Pausar';
+    });
+  });
+</script>
 
 <style>
   .live {
     --banner-h: 36px;
+    position: relative;
     height: var(--banner-h);
     overflow: hidden;
-    background: var(--c-accent); color: var(--c-on-accent);
-    box-shadow: inset 0 calc(-1 * var(--rule-strong)) 0 var(--c-fg);
+    background: var(--c-inverse); color: var(--c-on-inverse);
     display: flex; align-items: center;
   }
   .live__track { display: flex; width: max-content; animation: live-run 28s linear infinite; }
-  .live:hover .live__track { animation-play-state: paused; }
+  .live:hover .live__track, .live:focus-within .live__track, .live.is-paused .live__track,
+  .live.is-paused .live__dot { animation-play-state: paused; }
   .live__half { display: flex; }
   .live__item {
     display: inline-flex; align-items: center; gap: var(--s-2);
@@ -40,6 +55,19 @@ const items = Array.from({ length: 6 });
   @keyframes live-run { from { transform: translateX(-50%); } to { transform: translateX(0); } }
   @keyframes live-blink { 50% { opacity: 0; } }
 
+  /* Pausa: texto subrayado en el extremo derecho, sobre un corte de tinta para
+     que la cinta no pase por debajo de la palabra. */
+  .live__pause {
+    position: absolute; inset: 0 0 0 auto;
+    min-width: 44px; padding: 0 var(--s-4);
+    background: var(--c-inverse); color: inherit; border: 0;
+    box-shadow: -1px 0 0 rgba(255, 255, 255, .35);
+    font: 700 13px / 1 var(--font-mono); cursor: pointer;
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .live__pause:hover { text-decoration-thickness: 2px; }
+  .live__pause:focus-visible { outline: 3px solid var(--sea-white); outline-offset: -5px; }
+
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* La navegación es fija: la página baja lo que mide la cinta y la cuadrícula la sigue. */
@@ -49,6 +77,6 @@ const items = Array.from({ length: 6 });
   @media (prefers-reduced-motion: reduce) {
     .live__track, .live__dot { animation: none; }
     .live { justify-content: center; }
-    .live__half + .live__half, .live__item + .live__item { display: none; }
+    .live__half + .live__half, .live__item + .live__item, .live__pause { display: none; }
   }
 </style>
