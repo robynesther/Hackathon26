@@ -1,5 +1,5 @@
 ---
-import { nav, cta, site } from '~/i18n/es';
+import { nav, cta } from '~/i18n/es';
 import Icon from '~/components/ui/Icon.astro';
 import Logo from '~/components/ui/Logo.astro';
 import LiveBanner from '~/components/site/LiveBanner.astro';
@@ -10,7 +10,7 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
 <header class="nav">
   <div class="col nav__in">
     <a class="nav__brand brand" href="/" aria-label="SEA, inicio">
-      <Logo /><span class="nav__sub"> · {site.fullName}</span>
+      <Logo />
     </a>
     <nav class="nav__links" aria-label="Principal">
       {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
