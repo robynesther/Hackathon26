@@ -57,7 +57,7 @@ export default function MySea({ events, clubs, universities, upcomingIds }: Prop
 
   if (state.s !== 'ok') {
     return (
-      <div className="blk snap" style={place({ x: '6/17', y: '1/3', x12: '5/13', y12: '1/3' })} aria-busy={state.s === 'loading'}>
+      <div className="blk snap gi" style={place({ x: '6/17', y: '1/3', x12: '5/13', y12: '1/3' })} aria-busy={state.s === 'loading'}>
         {state.s === 'loading' ? (
           <p className="mono" role="status">
             {M.loading}
@@ -115,7 +115,7 @@ export default function MySea({ events, clubs, universities, upcomingIds }: Prop
 
   return (
     <>
-      <section className="blk snap ms-data" aria-labelledby="ms-data-h" style={place({ x: '1/6', y: '3/4', x12: '1/5', y12: '3/4' })}>
+      <section className="blk snap ms-data gi" aria-labelledby="ms-data-h" style={place({ x: '1/6', y: '3/4', x12: '1/5', y12: '3/4' })}>
         <p className="ms-hello">{M.hello(first)}</p>
         <h2 className="h4" id="ms-data-h">
           {M.dataH}
@@ -158,7 +158,7 @@ export default function MySea({ events, clubs, universities, upcomingIds }: Prop
         </div>
       </section>
 
-      <section className="blk snap ms-events" aria-labelledby="ms-ev-h" style={place({ x: '6/17', y: '1/4', x12: '5/13', y12: '1/4' })}>
+      <section className="blk snap ms-events gi" aria-labelledby="ms-ev-h" style={place({ x: '6/17', y: '1/4', x12: '5/13', y12: '1/4' })}>
         <div className="row row--between">
           <h2 id="ms-ev-h">{M.eventsH}</h2>
           {mine.length > 0 && (
@@ -216,7 +216,7 @@ export default function MySea({ events, clubs, universities, upcomingIds }: Prop
         )}
       </section>
 
-      <section className="blk snap ms-clubs" aria-labelledby="ms-cl-h" style={place({ x: '6/17', y: '4/5', x12: '5/13', y12: '4/5' })}>
+      <section className="blk snap ms-clubs gi" aria-labelledby="ms-cl-h" style={place({ x: '6/17', y: '4/5', x12: '5/13', y12: '4/5' })}>
         <div className="row row--between">
           <h2 id="ms-cl-h">{M.clubsH}</h2>
           <a className="link-arrow" href="/clubs">

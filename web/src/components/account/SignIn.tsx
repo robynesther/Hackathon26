@@ -78,7 +78,7 @@ export default function SignIn() {
   });
 
   return (
-    <div className="blk snap signin" style={place({ x: '8/16', y: '1/2', x12: '6/13', y12: '1/2' })}>
+    <div className="blk snap signin gi" style={place({ x: '8/16', y: '1/2', x12: '6/13', y12: '1/2' })}>
       {phase.name === 'signed' ? (
         <div className="code">
           <h2 className="h4">{A.already(phase.user.email)}</h2>

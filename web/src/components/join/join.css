@@ -3,6 +3,16 @@
    controles son .field/.input/.select/.check/.btn de components.css.
    ========================================================================= */
 
+/* --- Colocación de bloques que pinta una isla ------------------------- */
+/* La isla (<astro-island>, display: contents) es el hijo de .grid, así que
+   `.grid > *` no llega a sus bloques: .gi les aplica la misma regla. */
+@media (min-width: 816px) {
+  .gi { grid-column: var(--x12, var(--x, 1 / -1)); grid-row: var(--y12, var(--y, auto)); min-width: 0; }
+}
+@media (min-width: 1072px) {
+  .gi { grid-column: var(--x, 1 / -1); grid-row: var(--y, auto); }
+}
+
 /* --- Pestañas: dos fichas que ocupan el ancho -------------------------- */
 .jt { display: flex; flex-direction: column; gap: var(--s-6); }
 .jt__list { display: grid; grid-template-columns: 1fr 1fr; }

@@ -91,7 +91,7 @@ export default function JoinForms({ universities, clubs, apiUrl }: Props) {
   const enter = switched.current && !reduce ? { opacity: 0, x: dir * 20 } : false;
 
   return (
-    <div className="blk snap join" ref={formTop} style={place({ x: '7/17', y: '1/2', x12: '5/13', y12: '1/2' })}>
+    <div className="blk snap join gi" ref={formTop} style={place({ x: '7/17', y: '1/2', x12: '5/13', y12: '1/2' })}>
       {done ? (
         <Success
           kind={done.kind}
