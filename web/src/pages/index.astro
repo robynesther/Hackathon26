@@ -1,7 +1,7 @@
 ---
 import Base from '~/layouts/Base.astro';
 import AcronymWall from '~/components/landing/AcronymWall.astro';
-import PencilTrail from '~/components/landing/PencilTrail.astro';
+import InkTrail from '~/components/landing/InkTrail.astro';
 import EventCard from '~/components/events/EventCard.astro';
 import ClubCard from '~/components/clubs/ClubCard.astro';
 import Icon from '~/components/ui/Icon.astro';
@@ -40,7 +40,7 @@ const jsonLd = {
 };
 ---
 <Base jsonLd={jsonLd}>
-  <PencilTrail />
+  <InkTrail />
   <section class="sec--tight" aria-labelledby="h-home">
     <AcronymWall universities={universities} clubs={clubs} nextByUni={nextByUni} next={next} nextUni={next?.universityId ? uniById[next.universityId] : undefined} />
   </section>

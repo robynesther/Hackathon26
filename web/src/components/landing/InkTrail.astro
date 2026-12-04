@@ -1,0 +1,123 @@
+---
+/**
+ * Trazo de tinta: al mover el ratón por el fondo (la cuadrícula), una cinta
+ * roja con sombra dura de tinta persigue al cursor con algo de inercia. Se
+ * ensancha cuanto más rápido vas y se recoge sola al parar. Va bajo los
+ * bloques, así que solo se ve sobre el papel.
+ *
+ * Autocontenido a propósito: para quitarlo, borra este archivo y la línea
+ * <InkTrail /> de pages/index.astro.
+ */
+---
+<canvas class="ink-trail" aria-hidden="true"></canvas>
+
+<style>
+  .ink-trail {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: -1; pointer-events: none;
+  }
+  /* El lienzo se pinta sobre el fondo de .page y debajo de todo lo demás. */
+  :global(.page:has(.ink-trail)) { isolation: isolate; }
+  @media (hover: none), (prefers-reduced-motion: reduce) { .ink-trail { display: none; } }
+</style>
+
+<script>
+  const LIFE = 380;      // ms que vive cada tramo de la cola
+  const FOLLOW = 0.32;   // inercia: cuánto se acerca la cabeza al cursor por fotograma
+  const MIN_W = 5;       // grosor parado
+  const MAX_W = 26;      // grosor a toda velocidad
+  const SHADOW = 5;      // desplazamiento de la sombra dura (= --lift)
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.ink-trail');
+  const ctx = canvas?.getContext('2d');
+  const ok = matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && ctx && ok) {
+    const css = getComputedStyle(document.documentElement);
+    const RED = css.getPropertyValue('--sea-red').trim() || '#FF462E';
+    const INK = css.getPropertyValue('--sea-ink').trim() || '#141414';
+
+    type Pt = { x: number; y: number; t: number; w: number; brk: boolean };
+    let pts: Pt[] = [];
+    let target: { x: number; y: number } | null = null;
+    let head = { x: 0, y: 0 };
+    let active = false;   // el cursor está sobre el fondo
+    let fresh = true;     // el próximo tramo empieza un trazo nuevo
+    let speed = 0;
+    let running = false;
+
+    const resize = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = innerWidth * dpr;
+      canvas.height = innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    addEventListener('resize', resize);
+
+    const onBackground = (el: EventTarget | null) =>
+      el instanceof Element && !el.closest('.blk, a, button, input, textarea, select, nav, dialog, footer');
+
+    const start = () => { if (!running) { running = true; requestAnimationFrame(frame); } };
+
+    addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (!onBackground(e.target)) { active = false; return; }
+      // Coordenadas de página: el trazo se queda pegado al papel al hacer scroll.
+      if (!active) { head = { x: e.pageX, y: e.pageY }; fresh = true; speed = 0; }
+      target = { x: e.pageX, y: e.pageY };
+      active = true;
+      start();
+    }, { passive: true });
+    document.addEventListener('pointerleave', () => { active = false; });
+
+    let last = 0;
+    function frame(now: number) {
+      // Normaliza a 60 fps para que se sienta igual en pantallas de 120 Hz.
+      const step = Math.min((now - (last || now - 16.7)) / 16.7, 4);
+      last = now;
+      if (active && target) {
+        const k = 1 - Math.pow(1 - FOLLOW, step);
+        const nx = head.x + (target.x - head.x) * k;
+        const ny = head.y + (target.y - head.y) * k;
+        const d = Math.hypot(nx - head.x, ny - head.y);
+        speed = speed * 0.75 + (d / step) * 0.25;
+        head = { x: nx, y: ny };
+        if (d > 0.2 || fresh) {
+          pts.push({ x: nx, y: ny, t: now, w: Math.min(MIN_W + speed * 1.1, MAX_W), brk: fresh });
+          fresh = false;
+        }
+      }
+      pts = pts.filter((p) => now - p.t < LIFE);
+      render(now);
+      const chasing = active && target && Math.hypot(target.x - head.x, target.y - head.y) > 0.2;
+      if (pts.length || chasing) requestAnimationFrame(frame);
+      else { running = false; last = 0; }
+    }
+
+    function pass(now: number, color: string, off: number) {
+      const sx = scrollX - off, sy = scrollY - off;
+      ctx!.strokeStyle = color;
+      const n = pts.length;
+      for (let i = 1; i < n; i++) {
+        const a = pts[i - 1]!, b = pts[i]!;
+        if (b.brk) continue;
+        const life = Math.min((1 - (now - b.t) / LIFE) * 1.6, 1); // se afina al morir
+        const along = i / n;                                      // 0 en la cola, 1 en la cabeza
+        ctx!.lineWidth = b.w * life * (0.2 + 0.8 * along);
+        ctx!.beginPath();
+        ctx!.moveTo(a.x - sx, a.y - sy);
+        ctx!.lineTo(b.x - sx, b.y - sy);
+        ctx!.stroke();
+      }
+    }
+
+    function render(now: number) {
+      ctx!.clearRect(0, 0, innerWidth, innerHeight);
+      ctx!.lineCap = 'round';
+      ctx!.lineJoin = 'round';
+      pass(now, INK, SHADOW); // sombra dura, como los bloques al pasar el ratón
+      pass(now, RED, 0);
+    }
+  }
+</script>
