@@ -1,0 +1,133 @@
+---
+/**
+ * Titular que va cambiando de frase, como un cartel que se repega encima del
+ * anterior: la frase vieja se despega de izquierda a derecha y la nueva entra
+ * con el mismo barrido (clip-path), sin mover nada de alrededor.
+ *
+ * - Todas las frases se apilan en la misma celda: el titular mide lo que la
+ *   más alta y el bloque no cambia de alto al rotar.
+ * - Cada frase calcula su tamaño para caber en su bloque (contenedor con
+ *   container-type: inline-size): la palabra más larga, o 10 caracteres por
+ *   línea si la frase es larga, llenan el ancho. Tope: 132 px.
+ * - Para lectores de pantalla el h1 es siempre la primera frase: las demás
+ *   van con aria-hidden y nada se anuncia al cambiar.
+ * - Con movimiento reducido o sin JS se queda en la primera frase.
+ * - Pausa: botón visible (WCAG 2.2.2), al pasar el ratón por encima, al
+ *   salir de pantalla y con la pestaña oculta.
+ */
+interface Props {
+  phrases: readonly string[];
+  id?: string;
+  class?: string;
+  style?: string;
+  /** Milisegundos que se queda cada frase. */
+  interval?: number;
+  [key: `data-${string}`]: unknown;
+}
+const { phrases, id = 'hrot', class: cls, style, interval = 3200, ...rest } = Astro.props;
+const fit = (t: string) => Math.max(...t.split(/\s+/).map((w) => w.length), Math.min(10, t.length));
+---
+<div class="hrot" data-interval={interval}>
+  <h1 class:list={['hrot__h', cls]} id={id} style={style} {...rest}>
+    {phrases.map((p, i) => (
+      <span class:list={['hrot__p', i === 0 && 'is-on']} style={`--fit:${fit(p)}`} aria-hidden={i === 0 ? undefined : 'true'}>{p}</span>
+    ))}
+  </h1>
+  {phrases.length > 1 && (
+    <button type="button" class="hrot__pause" aria-controls={id} hidden>Pausar</button>
+  )}
+</div>
+
+<style>
+  .hrot { display: contents; }
+  .hrot__h { display: grid; }
+  .hrot__p {
+    grid-area: 1 / 1;
+    align-self: end;
+    font-size: min(132px, calc((100cqi - 2 * var(--pad)) / (var(--fit) * .6)));
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 520ms var(--ease-out) 120ms;
+  }
+  .hrot__p.is-on { clip-path: inset(0 0 0 0); }
+  .hrot__p.is-out { clip-path: inset(0 0 0 100%); transition-duration: 360ms; transition-delay: 0ms; }
+
+  /* Pausa: texto en tinta en la esquina del bloque rojo. */
+  .hrot__pause {
+    position: absolute; top: 0; right: 0;
+    min-width: 44px; min-height: 44px; padding: 12px 16px;
+    background: none; border: 0; color: inherit; cursor: pointer;
+    font: 700 13px / 1 var(--font-mono);
+    text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px;
+  }
+  .hrot__pause:hover { text-decoration-thickness: 2px; }
+  .hrot__pause:focus-visible { outline: 3px solid var(--sea-ink); outline-offset: -6px; }
+  @media (max-width: 815px) {
+    /* En móvil el titular llega hasta la esquina: deja sitio al botón. */
+    :global(.blk:has(> .hrot)) { padding-top: calc(var(--s-8) + var(--s-5)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hrot__p { transition: none; }
+  }
+</style>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  document.querySelectorAll<HTMLElement>('.hrot').forEach((root) => {
+    const h = root.querySelector<HTMLElement>('.hrot__h');
+    const ps = [...root.querySelectorAll<HTMLElement>('.hrot__p')];
+    const btn = root.querySelector<HTMLButtonElement>('.hrot__pause');
+    if (!h || !btn || ps.length < 2) return;
+
+    const every = Number(root.dataset.interval) || 3200;
+    let i = 0;
+    let timer = 0;
+    let paused = false;
+    let hover = false;
+    let visible = true;
+
+    const show = (n: number) => {
+      const cur = ps[i]!;
+      const nxt = ps[n]!;
+      if (cur === nxt) return;
+      cur.classList.remove('is-on');
+      cur.classList.add('is-out');
+      // Vuelve a "oculta" sin transición: si no, el recorte cruza de un lado a
+      // otro y deja ver una tira de 1-2 px de la frase.
+      window.setTimeout(() => {
+        cur.style.transition = 'none';
+        cur.classList.remove('is-out');
+        void cur.offsetWidth;
+        cur.style.transition = '';
+      }, 400);
+      nxt.classList.add('is-on');
+      i = n;
+    };
+    const running = () => !paused && !hover && visible && !document.hidden && !reduce.matches;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (running()) timer = window.setTimeout(() => { show((i + 1) % ps.length); schedule(); }, every);
+    };
+
+    // Con movimiento reducido: primera frase, sin botón (no hay nada que pausar).
+    const applyReduce = () => {
+      btn.hidden = reduce.matches;
+      if (reduce.matches) show(0);
+      schedule();
+    };
+    reduce.addEventListener('change', applyReduce);
+
+    btn.addEventListener('click', () => {
+      paused = !paused;
+      btn.textContent = paused ? 'Reanudar' : 'Pausar';
+      schedule();
+    });
+    h.addEventListener('pointerenter', () => { hover = true; schedule(); });
+    h.addEventListener('pointerleave', () => { hover = false; schedule(); });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([e]) => { visible = !!e?.isIntersecting; schedule(); }).observe(h);
+
+    applyReduce();
+  });
+</script>

@@ -9,6 +9,7 @@ import type { Club, SeaEvent, University } from '~/lib/domain/types';
 import { dayNum, monthShort } from '~/lib/dates';
 import { home, cta } from '~/i18n/es';
 import Icon from '~/components/ui/Icon.astro';
+import HeadlineRotator from '~/components/landing/HeadlineRotator.astro';
 
 interface Props {
   universities: University[];
@@ -72,7 +73,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
   </li>
 
   <li class="blk blk--red snap wall__hero" style="--x:5/13;--y:4/10;--x12:1/9;--y12:3/11;--d:4" data-press>
-    <h1 class="wall__h1" data-wipe style="--d:0">{home.h1}</h1>
+    <HeadlineRotator id="h-home" class="wall__h1" phrases={home.h1Phrases} data-wipe style="--d:0" />
     <p class="wall__lead">{home.lead}</p>
     {next && (
       <p class="tag tag--ink wall__next">
