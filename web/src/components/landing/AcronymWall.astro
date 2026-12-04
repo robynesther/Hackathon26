@@ -70,7 +70,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
   })}
 
   <li class="blk blk--middle snap wall__info" style="--x:14/17;--y:1/4;--x12:1/13;--y12:11/12;--d:3" data-press>
-    <p class="wall__count"><b>{nUnis}</b> universidades<br /><b>{cities}</b> {cities === 1 ? 'ciudad' : 'ciudades'}</p>
+    <p class="wall__count"><b>{nUnis} universidades</b> en {cities} {cities === 1 ? 'ciudad' : 'ciudades'}.</p>
     <p class="small muted wall__hint">{home.wallHint}.</p>
   </li>
 
@@ -143,7 +143,9 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     order: 2;
     font: 600 calc((100cqi - 2 * var(--p)) / (var(--n) * .6)) / .78 var(--font-mono);
     letter-spacing: 0;
-    margin-bottom: -.06em; /* el póster se corta por el borde de la casilla */
+    /* El póster se corta por el borde de la casilla: la sigla baja más allá
+       del relleno y la casilla (overflow: hidden) le come el pie. */
+    margin-bottom: calc(-1 * var(--p) - .03em); /* poco: más se come el pie de la E y la L */
     white-space: nowrap;
   }
   .wall__city { order: 1; font: var(--t-label); letter-spacing: var(--track-label); text-transform: uppercase; }
@@ -175,7 +177,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
 
   /* --- Info --------------------------------------------------------- */
   .wall__count { font: 500 18px / 1.35 var(--font-mono); }
-  .wall__count b { font: 700 34px / 1 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .wall__count b { font-weight: 700; }
 
   /* --- Bloque rojo: el titular --------------------------------------- */
   .wall__hero { container-type: inline-size; justify-content: center; gap: var(--s-4); }
