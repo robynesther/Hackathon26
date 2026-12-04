@@ -12,6 +12,7 @@ export const universities: University[] = [
   { id: 'upv', short: 'UPV', name: 'Universitat Politècnica de València', city: 'València', website: 'https://www.upv.es', order: 3 },
   { id: 'ucjc', short: 'UCJC', name: 'Universidad Camilo José Cela', city: 'Madrid', website: 'https://www.ucjc.edu', order: 4 },
   { id: 'comillas', short: 'COMILLAS', name: 'Universidad Pontificia Comillas', city: 'Madrid', website: 'https://www.comillas.edu', order: 5 },
+  { id: 'cunef', short: 'CUNEF', name: 'CUNEF Universidad', city: 'Madrid', website: 'https://www.cunef.edu', order: 6 },
 ];
 
 const club = (
@@ -29,7 +30,7 @@ const club = (
   ...extra,
 });
 
-const [uc3m, upm, upv, ucjc, comillas] = universities as [University, University, University, University, University];
+const [uc3m, upm, upv, ucjc, comillas, cunef] = universities as [University, University, University, University, University, University];
 
 export const clubs: Club[] = [
   club(uc3m, {
@@ -76,6 +77,14 @@ export const clubs: Club[] = [
     howToJoin: 'Proceso de entrada en octubre. Hay eventos abiertos durante todo el año.',
     leads: [{ name: 'Nombre Apellido', role: 'Presidencia' }, { name: 'Nombre Apellido', role: 'Finanzas' }],
     foundedYear: 2020,
+  }),
+  club(cunef, {
+    tagline: 'Finanzas, negocio y startups: de la hoja de cálculo al primer cliente.',
+    description:
+      'Casos prácticos, sesiones con inversores y equipos que validan ideas con números desde el primer día. Abierto a cualquier grado de CUNEF.',
+    areas: ['Finanzas', 'Pitch', 'Marketing'],
+    howToJoin: 'Abierto todo el curso. Rellena el formulario de SEA y elige este club.',
+    leads: [{ name: 'Nombre Apellido', role: 'Presidencia' }],
   }),
 ];
 
@@ -149,7 +158,7 @@ export const events: SeaEvent[] = [
     slug: 'encuentro-sea-enero',
     title: 'Encuentro SEA: todos los clubs',
     type: 'networking',
-    summary: 'La quedada de toda la red: clubs de las cinco universidades en la misma sala.',
+    summary: 'La quedada de toda la red: clubs de las seis universidades en la misma sala.',
     description:
       'Una tarde para conocer a la gente de los otros clubs, presentar lo que está haciendo cada uno y montar equipos entre campus.',
     startsAt: '2027-01-14T17:00:00Z',

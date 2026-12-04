@@ -8,7 +8,7 @@ export const site = {
   fullName: 'Spanish Entrepreneurship Association',
   title: 'SEA · Clubs de emprendimiento universitarios',
   description:
-    'SEA une a los clubs de emprendimiento de UC3M, UPM, UPV, UCJC y Comillas. Eventos, clubs y gente para montar proyectos entre campus. Únete gratis.',
+    'SEA une a los clubs de emprendimiento de UC3M, UPM, UPV, UCJC, Comillas y CUNEF. Eventos, clubs y gente para montar proyectos entre campus. Únete gratis.',
   motto: 'Hazlo como SEA.',
   close: 'Sea como sea.',
 };
@@ -30,7 +30,7 @@ export const cta = {
 
 export const home = {
   h1: 'Hazlo como SEA.',
-  lead: 'Emprender no se hace solo. SEA une a los clubs de emprendimiento de cinco universidades: eventos, gente y proyectos entre campus.',
+  lead: 'Emprender no se hace solo. SEA une a los clubs de emprendimiento de seis universidades: eventos, gente y proyectos entre campus.',
   wallLabel: 'Universidades de SEA',
   wallHint: 'Cada sigla lleva a su club',
   yours: '+ la tuya',

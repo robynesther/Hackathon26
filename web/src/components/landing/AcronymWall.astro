@@ -24,8 +24,9 @@ const place: Record<string, { x: string; y: string; x12: string; y12: string; to
   uc3m: { x: '1/6', y: '1/4', x12: '1/5', y12: '1/3', tone: 'paper', d: 0 },
   upm: { x: '6/10', y: '1/4', x12: '5/9', y12: '1/3', tone: 'ink', d: 1 },
   upv: { x: '10/14', y: '1/4', x12: '9/13', y12: '1/3', tone: 'paper', d: 2 },
-  ucjc: { x: '1/5', y: '4/10', x12: '9/13', y12: '3/6', tone: 'ink', d: 3 },
-  comillas: { x: '13/17', y: '4/7', x12: '9/13', y12: '6/8', tone: 'paper', d: 5 },
+  ucjc: { x: '1/5', y: '4/7', x12: '9/13', y12: '3/5', tone: 'ink', d: 3 },
+  comillas: { x: '13/17', y: '4/7', x12: '9/13', y12: '7/9', tone: 'ink', d: 5 },
+  cunef: { x: '1/5', y: '7/10', x12: '9/13', y12: '5/7', tone: 'paper', d: 5 },
 };
 const fallback = (i: number) => ({ x: 'auto', y: 'auto', x12: 'auto', y12: 'auto', tone: (i % 2 ? 'ink' : 'paper') as 'paper' | 'ink', d: i });
 
@@ -34,7 +35,7 @@ const cities = new Set(universities.map((u) => u.city)).size;
 const nUnis = universities.length;
 const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'][n] ?? String(n);
 ---
-<ul class="col grid wall" aria-label={home.wallLabel}>
+<ul class:list={['col grid wall', nUnis % 2 === 0 && 'wall--even']} aria-label={home.wallLabel}>
   {universities.map((u, i) => {
     const p = place[u.id] ?? fallback(i);
     const c = clubOf(u);
@@ -65,12 +66,12 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     );
   })}
 
-  <li class="blk blk--middle snap wall__info" style="--x:14/17;--y:1/4;--x12:1/13;--y12:10/11;--d:3" data-press>
+  <li class="blk blk--middle snap wall__info" style="--x:14/17;--y:1/4;--x12:1/13;--y12:11/12;--d:3" data-press>
     <p class="wall__count"><b>{nUnis}</b> universidades<br /><b>{cities}</b> {cities === 1 ? 'ciudad' : 'ciudades'}</p>
     <p class="small muted wall__hint">{home.wallHint}.</p>
   </li>
 
-  <li class="blk blk--red snap wall__hero" style="--x:5/13;--y:4/10;--x12:1/9;--y12:3/10;--d:4" data-press>
+  <li class="blk blk--red snap wall__hero" style="--x:5/13;--y:4/10;--x12:1/9;--y12:3/11;--d:4" data-press>
     <h1 class="wall__h1" data-wipe style="--d:0">{home.h1}</h1>
     <p class="wall__lead">{home.lead}</p>
     {next && (
@@ -84,7 +85,7 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     </div>
   </li>
 
-  <li class="wall__yours" style="--x:13/17;--y:7/10;--x12:9/13;--y12:8/10;--d:6" data-press>
+  <li class="wall__yours" style="--x:13/17;--y:7/10;--x12:9/13;--y12:9/11;--d:6" data-press>
     <a class="wall__link" href="/unirme?club=1">
       <span class="wall__face">
         <span class="wall__plus">{home.yours}</span>
@@ -107,6 +108,8 @@ const word = (n: number) => ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 's
     .wall__cell:nth-child(n + 3) { order: 3; }
     .wall__info { grid-column: 1 / -1; order: 6; min-height: calc(2 * var(--u)); }
     .wall__yours { order: 5; }
+    /* Con un número par de siglas, «la tuya» se quedaría sola en media fila. */
+    .wall--even .wall__yours { grid-column: 1 / -1; }
   }
 
   /* --- Casilla con sigla --------------------------------------------- */
