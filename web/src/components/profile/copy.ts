@@ -68,11 +68,14 @@ export const t = {
 
   pack: {
     title: 'Abrir sobre',
-    tapToOpen: 'Toca el sobre para abrirlo',
+    tapToOpen: 'Rasga la tira de arriba o toca el sobre',
     openNow: 'Abrir',
     tear: 'Abre por aquí',
     word: 'Sobre',
     cards: (n: number) => `${n} cartas`,
+    cardsWord: 'cartas',
+    guarantee: '1 rara o mejor',
+    legal: 'Edición universitaria. No contiene acciones de ninguna startup.',
     revealAll: 'Dar la vuelta a todas',
     tapCard: 'Toca cada carta para darle la vuelta',
     again: (n: number) => `Abrir otro (${n})`,
