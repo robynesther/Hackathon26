@@ -78,7 +78,16 @@ function write(p: PlayerProfile) {
 export function createSampleProfileStore(): ProfileStore {
   return {
     async load(user) {
-      return read(user);
+      const p = read(user);
+      // Solo en desarrollo: /perfil?sobres=10 te da sobres para probar la apertura.
+      const url = new URL(location.href);
+      const extra = import.meta.env.DEV ? Math.floor(Number(url.searchParams.get('sobres'))) : 0;
+      if (!(extra > 0)) return p;
+      url.searchParams.delete('sobres'); // que recargar no vuelva a sumar
+      history.replaceState(history.state, '', url);
+      const next = { ...p, packs: p.packs + extra };
+      write(next);
+      return next;
     },
     async setInterests(user, interests) {
       const p = { ...read(user), interests };
