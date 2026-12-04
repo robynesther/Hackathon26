@@ -134,52 +134,56 @@ export default function ClubDirectory({ clubs, universities, firstRow }: Props) 
         style={{ '--x': '1/17', '--y': `${firstRow - 1}`, '--x12': '1/13', '--y12': `${firstRow - 1}` } as Vars}
       >
         <h2 className="vh">Filtrar clubs</h2>
-        <div className="cdir-search">
-          <div className="cdir-search__top">
-            <label className="field__label" htmlFor="cdir-q">
-              Buscar
-            </label>
-            <p className="cdir-count" role="status" aria-live="polite">
-              {count}
-            </p>
-            {filtered && (
-              <button type="button" className="cdir-clear" onClick={clear}>
-                Quitar filtros
-              </button>
-            )}
-          </div>
-          <input
-            ref={qRef}
-            id="cdir-q"
-            className="input"
-            type="search"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Nombre, campus o tema"
-            autoComplete="off"
-            enterKeyHint="search"
-          />
-        </div>
-        <ChipGroup
-          id="cdir-uni"
-          label="Universidad"
-          options={unisWithClubs.map((u) => ({ value: u.id, label: u.short }))}
-          value={uni}
-          onChange={setUni}
-        />
-        {/* Hay muchas áreas: en chips no caben en una fila, así que van en un desplegable. */}
-        <div className="cdir-group cdir-group--select">
-          <label className="cdir-group__l" htmlFor="cdir-area">
-            Área
+        {/* Misma banda que /eventos: campos con etiqueta en una fila y el contador a la derecha. */}
+        <div className="cdir-row">
+          <label className="field cdir-field cdir-field--q">
+            <span className="field__label">Buscar</span>
+            <input
+              ref={qRef}
+              className="input"
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Nombre, campus o tema"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
           </label>
-          <select id="cdir-area" className="select cdir-select" value={area ?? ''} onChange={(e) => setArea(e.target.value || null)}>
-            <option value="">Todas</option>
-            {areas.map((a) => (
-              <option key={a} value={a}>
-                {a}
-              </option>
-            ))}
-          </select>
+          <label className="field cdir-field">
+            <span className="field__label">Universidad</span>
+            <select className="select" value={uni ?? ''} onChange={(e) => setUni(e.target.value || null)}>
+              <option value="">Todas</option>
+              {unisWithClubs.map((u) => (
+                <option key={u.id} value={u.id}>
+                  {u.short}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field cdir-field cdir-field--area">
+            <span className="field__label">Área</span>
+            <select className="select" value={area ?? ''} onChange={(e) => setArea(e.target.value || null)}>
+              <option value="">Todas</option>
+              {areas.map((a) => (
+                <option key={a} value={a}>
+                  {a}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="cdir-bar">
+          <p className="cdir-count" role="status" aria-live="polite">
+            {count}
+          </p>
+          {filtered && (
+            <a className="link-arrow cdir-clear" href="/clubs" onClick={(e) => (e.preventDefault(), clear())}>
+              <svg className="icon" aria-hidden="true">
+                <use href="#i-x" />
+              </svg>{' '}
+              Quitar filtros
+            </a>
+          )}
         </div>
       </div>
 
@@ -215,40 +219,5 @@ export default function ClubDirectory({ clubs, universities, firstRow }: Props) 
         </div>
       )}
     </MotionConfig>
-  );
-}
-
-interface ChipGroupProps {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-  value: string | null;
-  onChange: (v: string | null) => void;
-}
-
-/** Un grupo de chips de selección única. «Todas» quita el filtro. */
-function ChipGroup({ id, label, options, value, onChange }: ChipGroupProps) {
-  return (
-    <div className="cdir-group" role="group" aria-labelledby={`${id}-l`}>
-      <span className="cdir-group__l" id={`${id}-l`}>
-        {label}
-      </span>
-      <div className="cdir-chips">
-        <button type="button" className="chip" aria-pressed={value === null} onClick={() => onChange(null)}>
-          Todas
-        </button>
-        {options.map((o) => (
-          <button
-            key={o.value}
-            type="button"
-            className="chip"
-            aria-pressed={value === o.value}
-            onClick={() => onChange(value === o.value ? null : o.value)}
-          >
-            {o.label}
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
