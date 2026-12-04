@@ -41,7 +41,7 @@ const jsonLd = {
 ---
 <Base jsonLd={jsonLd}>
   <InkTrail />
-  <section class="sec--tight" aria-labelledby="h-home">
+  <section class="sec--tight home-top" aria-labelledby="h-home">
     <AcronymWall universities={universities} clubs={clubs} nextByUni={nextByUni} next={next} nextUni={next?.universityId ? uniById[next.universityId] : undefined} />
   </section>
 
@@ -108,5 +108,10 @@ const jsonLd = {
   .close .lead { max-width: 34em; }
   @media (max-width: 815px) {
     .home-clubs-all { justify-content: flex-start; }
+  }
+  /* El muro pegado a la cabecera: sin la fila vacía de arriba, el bloque rojo
+     y sus botones caben en la primera pantalla de un portátil (~875 px de alto). */
+  @media (min-width: 816px) {
+    .sec--tight.home-top { padding-top: 0; }
   }
 </style>
