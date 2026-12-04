@@ -14,7 +14,7 @@
   100% { transform: none; box-shadow: none; }
 }
 .js [data-press] {
-  animation: poster-press 520ms var(--ease-out) both;
+  animation: poster-press 520ms var(--ease-out) backwards; /* backwards: al acabar no fija transform y el hover sigue funcionando */
   animation-delay: calc(var(--d, 0) * 55ms + 80ms);
 }
 /* El texto del cartel entra un poco después, con barrido (clip-path). */
@@ -24,7 +24,8 @@
 /* 2. Revelar al entrar en pantalla: solo para las piezas que lo piden
    (un momento por sección como mucho, nunca cada tarjeta). */
 .js [data-reveal]:not(.is-in) { transform: translate(-6px, -6px); box-shadow: 6px 6px 0 var(--sea-ink); }
-.js [data-reveal] { transition: transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out); transition-delay: calc(var(--d, 0) * 50ms); }
+.js [data-reveal].is-in { animation: poster-press 520ms var(--ease-out) backwards; animation-delay: calc(var(--d, 0) * 60ms); }
+/* Animación y no transición: así no se pisa la transición del hover de .blk--link. */
 
 /* 3. Transiciones entre páginas (MPA, nativas del navegador). */
 @view-transition { navigation: auto; }
@@ -38,5 +39,6 @@
 @media (prefers-reduced-motion: reduce) {
   .js [data-press], .js [data-wipe] { animation: none; }
   .js [data-reveal]:not(.is-in) { transform: none; box-shadow: none; }
+  .js [data-reveal].is-in { animation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
