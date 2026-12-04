@@ -83,21 +83,6 @@ const jsonLd = {
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="h-how">
-    <div class="col grid">
-      <div class="blk snap" style="--x:1/5;--y:1/4;--x12:1/13;--y12:1/2">
-        <h2 id="h-how">{home.howH2}</h2>
-      </div>
-      {home.how.map((s, i) => (
-        <div class="blk snap how" style={`--x:${5 + i * 4}/${9 + i * 4};--y:1/4;--x12:${1 + i * 4}/${5 + i * 4};--y12:2/5`}>
-          <span class="num" aria-hidden="true">{i + 1}</span>
-          <h3>{s.t}</h3>
-          <p>{s.d}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
   <section class="sec" aria-labelledby="h-close">
     <div class="col grid">
       <div class="blk blk--red blk--center snap close" style="--x:3/15;--y:1/5;--x12:2/12">
@@ -116,7 +101,6 @@ const jsonLd = {
   .home-clubs-all { justify-content: flex-end; }
   .home-clubcta { justify-content: center; }
   .home-clubcta p { max-width: 46ch; }
-  .how .num { color: var(--c-accent); }
   .close { align-items: center; }
   .close__h { font: 600 clamp(40px, 6vw, 96px) / .95 var(--font-mono); letter-spacing: -.03em; }
   .close .lead { max-width: 34em; }

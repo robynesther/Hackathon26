@@ -41,12 +41,6 @@ export const home = {
   eventsLead: 'Charlas, talleres y quedadas abiertas a cualquier universidad. Añádelos a tu calendario y trae a alguien.',
   clubsH2: 'Un club en cada campus',
   clubsLead: 'Cada club lo llevan estudiantes de su universidad. Entra en el tuyo o en el de al lado.',
-  howH2: 'Cómo funciona',
-  how: [
-    { t: 'Únete', d: 'Nombre, email y universidad. Gratis y en menos de un minuto.' },
-    { t: 'Ven a un evento', d: 'Los de tu club y los de los demás. Te apuntas desde aquí.' },
-    { t: 'Monta algo', d: 'Con gente de tu carrera o de otra uni. Ahí empieza lo bueno.' },
-  ],
   clubsCtaH2: '¿Llevas un club?',
   clubsCtaText: 'Si tu universidad tiene un club de emprendimiento, o quieres montarlo, entra en la red. Revisamos cada solicitud a mano.',
   closeLead: 'Únete gratis y elige tu club. Te escribimos con los próximos eventos.',
