@@ -21,6 +21,8 @@ export const nav = [
 export const cta = {
   join: 'Únete a SEA',
   enter: 'Entrar',
+  mySea: 'Mi SEA',
+  profile: 'Tu perfil',
   events: 'Ver eventos',
   clubs: 'Ver clubs',
   registerClub: 'Registra tu club',

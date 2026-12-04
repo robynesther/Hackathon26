@@ -13,8 +13,10 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
     </a>
     <nav class="nav__links" aria-label="Principal">
       {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
-      <a href="/entrar" class="nav__enter" aria-current={current('/entrar')}>{cta.enter}</a>
-      <a class="btn btn--red btn--sm" href="/unirme">{cta.join}</a>
+      <a href="/entrar" class="nav__enter" aria-current={current('/entrar')} data-auth-out>{cta.enter}</a>
+      <a href="/perfil" aria-current={current('/perfil')} data-auth-in>{cta.profile}</a>
+      <a class="btn btn--red btn--sm" href="/unirme" data-auth-out>{cta.join}</a>
+      <a class="btn btn--red btn--sm" href="/mi-sea" data-auth-in>{cta.mySea}</a>
       <button class="menu-btn" type="button" aria-haspopup="dialog" aria-controls="menu" data-menu-open>
         <Icon name="menu" /><span>{cta.menu}</span>
       </button>
@@ -33,9 +35,11 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
   <nav class="menu__links" aria-label="Menú principal">
     <a href="/" aria-current={path === '/' ? 'page' : undefined}>Inicio</a>
     {nav.map((l) => <a href={l.href} aria-current={current(l.href)}>{l.label}</a>)}
-    <a href="/entrar" aria-current={current('/entrar')}>{cta.enter}</a>
+    <a href="/entrar" aria-current={current('/entrar')} data-auth-out>{cta.enter}</a>
+    <a href="/mi-sea" aria-current={current('/mi-sea')} data-auth-in>{cta.mySea}</a>
+    <a href="/perfil" aria-current={current('/perfil')} data-auth-in>{cta.profile}</a>
   </nav>
-  <a class="btn btn--red btn--block" href="/unirme">{cta.join} <Icon name="arrow" /></a>
+  <a class="btn btn--red btn--block" href="/unirme" data-auth-out>{cta.join}</a>
 </dialog>
 
 <script>
@@ -46,4 +50,17 @@ const current = (href: string) => (path === href || path.startsWith(href + '/') 
   d?.addEventListener('close', () => open?.setAttribute('aria-expanded', 'false'));
   d?.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   open?.setAttribute('aria-expanded', 'false');
+
+  // Con sesión: «Mi SEA» y «Tu perfil» en lugar de «Entrar» y «Únete».
+  const syncAuth = async () => {
+    const inside = (await window.seaAuth?.isSignedIn().catch(() => false)) ?? false;
+    document.documentElement.dataset.auth = inside ? 'in' : 'out';
+  };
+  addEventListener('sea:auth', syncAuth);
+  syncAuth();
 </script>
+
+<style is:global>
+  html:not([data-auth='in']) [data-auth-in],
+  html[data-auth='in'] [data-auth-out] { display: none !important; }
+</style>

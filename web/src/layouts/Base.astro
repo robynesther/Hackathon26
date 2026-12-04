@@ -62,6 +62,7 @@ const og = new URL('/og.png', Astro.site);
     <script>
       import '@ds/sea.js';
       import '~/scripts/motion';
+      import '~/lib/auth/global'; // window.seaAuth en todas las páginas (Amplify se carga bajo demanda)
     </script>
   </body>
 </html>
