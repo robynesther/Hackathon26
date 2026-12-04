@@ -4,7 +4,7 @@ import { ApiError, CONSENT_VERSION, getApi } from '~/lib/api';
 import { AuthError, getAuth } from '~/lib/auth';
 import { relayout } from '~/lib/grid';
 import { join as J } from './copy';
-import { Arrow, Consent, ErrorSummary, Field, Honeypot, SubmitButton } from './ui';
+import { Consent, ErrorSummary, Field, Honeypot, SubmitButton } from './ui';
 import { validateStudent, type Errors, type StudentField, type StudentValues } from './validate';
 import type { ClubOption, UniOption } from './types';
 import NetError, { type NetKind } from './NetError';
@@ -184,7 +184,7 @@ export default function StudentForm({ values: v, onChange, universities, clubs, 
 
       <div className="jf__submit">
         <SubmitButton busy={busy}>
-          {J.submitStudent} <Arrow />
+          {J.submitStudent}
         </SubmitButton>
         <p className="small">
           ¿Ya tienes cuenta? <a href="/entrar">Entra</a>.

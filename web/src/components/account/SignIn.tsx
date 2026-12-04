@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import { getAuth, safeNext, type AuthUser } from '~/lib/auth';
 import { relayout } from '~/lib/grid';
 import { account as A, errors as E } from '~/components/join/copy';
-import { Arrow, Field, SubmitButton, place } from '~/components/join/ui';
+import { Field, SubmitButton, place } from '~/components/join/ui';
 import CodeStep, { authMessage } from './CodeStep';
 import '~/lib/auth/global';
 import '~/components/join/join.css';
@@ -84,7 +84,7 @@ export default function SignIn() {
           <h2 className="h4">{A.already(phase.user.email)}</h2>
           <div className="code__actions">
             <a className="btn btn--red" href={next}>
-              {next === '/mi-sea' ? 'Ir a Mi SEA' : 'Seguir'} <Arrow />
+              {next === '/mi-sea' ? 'Ir a Mi SEA' : 'Seguir'}
             </a>
             <button type="button" className="btn btn--sm code__resend" onClick={signOut}>
               {A.signOut}
@@ -117,7 +117,7 @@ export default function SignIn() {
             )}
           </Field>
           <SubmitButton busy={busy}>
-            {A.sendCode} <Arrow />
+            {A.sendCode}
           </SubmitButton>
           <p className="small signin__join">
             {A.noAccount} <a href="/unirme">{A.join}</a>.

@@ -1,7 +1,6 @@
 ---
 import Base from '~/layouts/Base.astro';
 import ClubDirectory from '~/components/clubs/ClubDirectory';
-import Icon from '~/components/ui/Icon.astro';
 import { getRepo } from '~/lib/repo';
 import { home, cta, site } from '~/i18n/es';
 
@@ -42,7 +41,7 @@ const jsonLd = {
       <div class="blk blk--ink snap clubs-cta" style="--x:5/17;--y:1;--x12:3/13;--y12:1">
         <h2 id="h-own">{home.clubsCtaH2}</h2>
         <p>{home.clubsCtaText}</p>
-        <a class="btn btn--red" href="/unirme?club=1">{cta.registerClub} <Icon name="arrow" /></a>
+        <a class="btn btn--red" href="/unirme?club=1">{cta.registerClub}</a>
       </div>
     </div>
   </section>

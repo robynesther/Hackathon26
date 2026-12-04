@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AuthError, getAuth, type AuthUser } from '~/lib/auth';
 import { account as A } from '~/components/join/copy';
-import { Field, SubmitButton, Arrow } from '~/components/join/ui';
+import { Field, SubmitButton } from '~/components/join/ui';
 import { relayout } from '~/lib/grid';
 import DevBanner from './DevBanner';
 
@@ -136,7 +136,7 @@ export default function CodeStep({ idPrefix, submitLabel, onDone, autoFocus = tr
       </Field>
       <div className="code__actions">
         <SubmitButton busy={busy}>
-          {submitLabel} <Arrow />
+          {submitLabel}
         </SubmitButton>
         <button type="button" className="btn btn--sm code__resend" disabled={wait > 0} onClick={resend}>
           {wait > 0 ? A.resendIn(wait) : A.resend}

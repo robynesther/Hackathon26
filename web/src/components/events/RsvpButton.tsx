@@ -64,7 +64,7 @@ export default function RsvpButton({ eventId, slug, full }: Props) {
   if (state === 'guest') {
     return (
       <a className="btn btn--red btn--block" href={`/entrar?next=/eventos/${slug}`}>
-        {evCopy.join} <span aria-hidden="true">→</span>
+        {evCopy.join}
       </a>
     );
   }

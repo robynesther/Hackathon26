@@ -3,7 +3,7 @@ import type { ClubApplication } from '~/lib/domain/types';
 import { ApiError, CONSENT_VERSION, getApi } from '~/lib/api';
 import { relayout } from '~/lib/grid';
 import { join as J } from './copy';
-import { Arrow, Consent, ErrorSummary, Field, Honeypot, SubmitButton } from './ui';
+import { Consent, ErrorSummary, Field, Honeypot, SubmitButton } from './ui';
 import { PITCH_MAX, instagramHandle, normalizeUrl, validateClub, type ClubField, type ClubValues, type Errors } from './validate';
 import type { UniOption } from './types';
 import NetError, { type NetKind } from './NetError';
@@ -185,7 +185,7 @@ export default function ClubForm({ values: v, onChange, universities, action, hy
 
       <div className="jf__submit">
         <SubmitButton busy={busy}>
-          {J.submitClub} <Arrow />
+          {J.submitClub}
         </SubmitButton>
       </div>
     </form>

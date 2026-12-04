@@ -3,7 +3,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import { relayout } from '~/lib/grid';
 import CodeStep from '~/components/account/CodeStep';
 import { join as J } from './copy';
-import { Arrow } from './ui';
 import Stamp from './Stamp';
 
 interface Props {
@@ -42,7 +41,7 @@ export default function Success({ kind, email, onBack }: Props) {
         <p>{J.okClubMore}</p>
         <div className="ctas">
           <a className="btn btn--ink" href="/clubs">
-            {J.goClubs} <Arrow />
+            {J.goClubs}
           </a>
         </div>
       </motion.div>
@@ -61,7 +60,7 @@ export default function Success({ kind, email, onBack }: Props) {
         <p className="lead">{J.activatedText}</p>
         <div className="ctas">
           <a className="btn btn--red" href="/mi-sea">
-            {J.goMySea} <Arrow />
+            {J.goMySea}
           </a>
           <a className="btn btn--ink" href="/eventos">
             {J.goEvents}
